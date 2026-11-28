@@ -1,0 +1,21 @@
+# Secrets and local runtime state
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials/
+*.sqlite
+*.db
+.pgdata/
+data/
+uploads/
+backups/
+.paperclip/
+node_modules/
+dist/
+coverage/
+.DS_Store
