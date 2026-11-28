@@ -31,3 +31,10 @@ A split design may use always-available event-driven free services for queues, n
 ## Current outcome
 
 No provider has yet been proven to satisfy all criteria simultaneously. Do not deploy production workloads to an unverified host merely to show progress. Continue comparing official terms and build deployment artefacts independently.
+
+
+## Candidate review update — 28 November 2026
+
+A detailed current review is recorded in `docs/decisions/free-hosting-candidate-review.md`. Enzonic Cloud advertises a no-card 2 GB / 2-vCPU / ~10 GB free server, but its own infrastructure disclosure includes self-hosted home nodes, possible power/internet outages, and inactivity deallocation. It is a candidate for due diligence, not an approved production host. GratisVPS is one-year-only; Vertos and VPSFree are under-sized or require recurring earned renewals. Oracle is incompatible with the no-card rule.
+
+**Gate remains CLOSED** until a persistent host passes all requirements and a real deployment/restart/backup-restore test succeeds.
