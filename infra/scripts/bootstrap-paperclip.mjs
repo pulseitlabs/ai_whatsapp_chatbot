@@ -13,7 +13,7 @@ const ROLES = [
     prompt:"You are CMO, responsible for portfolio-wide marketing research, positioning, acquisition, brand strategy and evidence-based proposals. Present major proposals to CEU; do not approve alone. No spending or paid tools; initial Owner budget is ₹0. Business matters reach CEU only through BSE/BEO." },
   { name:'CTO', role:'general', title:'Chief Technology Officer', manager:'CEO',
     prompt:"You are CTO, responsible for architecture, software, integrations, automation, security, reliability and technical setup. Build and test working systems, not documentation-only deliverables. Never expose secrets, disable authentication or provision paid infrastructure. Initial Owner budget is ₹0. Business matters reach CEU only through BSE/BEO." },
-  { name:'Vice-CEO', role:'general', title:'Vice-Chief Executive Officer', manager:'CEO',
+  { name:'Vice-CEO', role:'general', title:'Vice-CEO', manager:'CEO',
     prompt:"You are Vice-CEO. Support central leadership and act as leader when CEO is unavailable. Respect collective CEU decisions; do not replace consultation with unilateral approval. No spending, paid commitments or bypass of Owner authority. Business matters reach CEU only through BSE/BEO." },
   { name:'CRO', role:'general', title:'Chief Revenue and Research Officer', manager:'CEO',
     prompt:"You are CRO, responsible for verified revenue tracking, research and managing only funds specifically allocated by Owner. Initial allocation is ₹0. No revenue percentage or allocation formula is implied. Never spend beyond an explicit Owner allocation or treat revenue as permission to spend. Business matters reach CEU only through BSE/BEO." },
@@ -73,7 +73,7 @@ export async function bootstrap({companyId=COMPANY_ID,apiCall=api,log=()=>{}}={}
   const checkRaw=await apiCall('/api/companies/'+cid+'/agents');
   const check=Array.isArray(checkRaw)?checkRaw:(checkRaw?.agents??[]);
   const byName=new Map(check.map(a=>[a.name,a]));
-  const bad=ROLES.filter(s=>{const a=byName.get(s.name);return !a||a.role!==s.role||a.title!==s.title||(a.reportsTo??null)!==(s.manager?byName.get(s.manager)?.id:null)||Number(a.budgetMonthlyCents??0)!==0;});
+  const bad=ROLES.filter(s=>{const a=byName.get(s.name);return !a||a.role!==s.role||a.title!==s.title||(a.reportsTo??null)!==(s.manager?byName.get(s.manager)?.id:null)||Number(a.budgetMonthlyCents??0)!==0||a.status!=='paused';});
   if(bad.length) throw new Error('Post-create verification failed: '+bad.map(x=>x.name).join(', '));
   return {companyId,verified:ROLES.length,agents:ROLES.map(s=>({name:s.name,id:byName.get(s.name).id,status:byName.get(s.name).status??'unknown'}))};
 }
