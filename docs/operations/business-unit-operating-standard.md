@@ -38,3 +38,25 @@ Use evidence-based metrics appropriate to each venture: validated problem, quali
 
 ## 6. Closure and migration
 On closure, stop acquisition and unsafe workflows, meet obligations where lawful and feasible, securely export required records, delete data no longer required, revoke credentials/access, and record lessons. During infrastructure migration, preserve Paperclip identity, task history, business records, and audit logs; verify backup restoration before decommissioning the old host.
+
+
+
+## 7. Daily business meeting standard
+Each business must hold one mandatory meeting every evening. Each meeting is separate and includes only that business's personalised MD and its own dedicated team/staff. Do not combine all businesses' employees into one general meeting where there is no shared business need.
+
+Agenda:
+1. Review that business's daily work and performance.
+2. Discuss its problems, blockers, and pending tasks.
+3. Set the next day's goals and priorities.
+4. Assign responsibilities within the business team.
+5. Identify proposals, requests, and approvals requiring escalation through MD → BSU → CEU.
+6. Record decisions, owners, deadlines, and unresolved issues.
+
+## 8. Daily cross-organisation meeting cadence
+- CEU: two mandatory meetings daily, morning and evening. All six members consult and make decisions collectively. CEO leads but does not decide alone. No voting/majority rule; differences are addressed through discussion, expertise, and evidence.
+- BSU: one mandatory morning meeting daily, attended by BSE and BEO, for portfolio sales/expansion review, MD reports, requests, and escalation preparation.
+- Each individual business: one separate mandatory evening meeting as defined above.
+- BSU review/forwarding is not approval. CEU approval and the Owner financial firewall remain unchanged.
+
+## 9. CEO and CMD separation
+CEO is the ecosystem's top operational boss and leader: vision, direction, strategy, leadership of CEU, and major executive matters decided collectively by CEU. CMD is the ecosystem-wide Management Head: management systems, operational coordination, workflow execution, work distribution, progress, deadlines, productivity, and efficiency. CMD manages how approved direction is carried out; CMD is not a parallel CEO.
