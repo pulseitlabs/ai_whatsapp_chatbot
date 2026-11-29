@@ -7,7 +7,7 @@ Build a parent organisation coordinating multiple AI-run businesses. The Founder
 
 ## Official organisational hierarchy (Owner-defined)
 1. Owner — ultimate authority.
-2. Chief Executive Unit (CEU) — exactly six members: CEO (leader), CMO (Chief Marketing Officer), CTO (Chief Technology Officer), Vice-CEO, CRO (Chief Revenue and Research Officer), and CMD (Chief Managing Director).
+2. Chief Executive Unit (CEU) — exactly six members: CEO (leader), CMO (Chief Marketing Officer), CTO — Chief Technology Officer, Vice-CEO, CRO (Chief Revenue and Research Officer), and CMD (Chief Managing Director).
 3. Business Supervising Unit (BSU) — exactly two officers: BSE (Business Sales Expert) and BEO (Business Expanding Officer). The BSU is under the CEU and separate from CMD; together BSE and BEO supervise every business.
 4. All businesses — peer units under the common BSU; each has its own personalised Managing Director and dedicated team. No fixed two-business partitions or separate BSE/BEO business branches.
 
