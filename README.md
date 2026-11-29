@@ -50,3 +50,16 @@ Every stage follows Build → Test → Verify → proceed.
 - Simafri Student VPS: conditional candidate only; no server allocated yet.
 - AI runtime: no zero-cost, authorised production model/runtime provisioned.
 - Founder financial firewall: governance/financial-firewall.md.
+
+
+
+## Executive responsibilities and daily meeting system
+- CEO is the ecosystem's top operational boss and CEU leader, responsible for leadership, vision, direction, and strategy. CEO leads CEU but does not decide alone.
+- CMD is the ecosystem-wide Management Head, focused on management, execution, coordination, workflows, work distribution, progress, deadlines, and efficiency.
+- CEU has exactly six members and makes executive decisions collectively after consultation. No voting/majority rule; resolve differences through discussion and evidence.
+- CEU holds mandatory meetings every morning and evening.
+- BSU (BSE + BEO) holds one mandatory meeting every morning.
+- Every business holds its own separate mandatory evening meeting with its personalised MD and dedicated team only; unrelated businesses' staff are not combined.
+- Business evening meetings review daily progress/issues, set next-day goals, allocate work, and identify approvals/escalations through MD → BSU → CEU.
+- CRO tracks actual revenue and manages only the Owner-allocated budget. Initial allocation ₹0; Owner may increase it. Owner decides the allocation; no percentage/formula is defined, and CRO cannot exceed it.
+- Every officer must research, collect information, analyse, prepare role-related proposals/presentations, and present them to higher authority.
