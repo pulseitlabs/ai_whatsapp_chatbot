@@ -13,7 +13,7 @@ The Owner is the founder and ultimate authority. The Owner retains exclusive aut
 Directly under the Owner is the Chief Executive Unit, a central team of exactly six members:
 1. CEO — Chief Executive Officer; leader of the CEU.
 2. CMO — Chief Marketing Officer.
-3. CTO — Chief Tech Officer.
+3. CTO — Chief Technology Officer.
 4. Vice-CEO.
 5. CRO — Chief Revenue and Research Officer.
 6. CMD — Chief Managing Director.
@@ -21,7 +21,7 @@ Directly under the Owner is the Chief Executive Unit, a central team of exactly 
 The CEO leads this six-member unit. The CEU is the executive authority for the whole business ecosystem.
 
 ### Level 3 — Business Supervising Unit (BSU)
-Under the CEU is the Business Supervising Unit, consisting of exactly two high-position officers:
+Under the CEU, and separate from the individual CMD role, is the Business Supervising Unit, consisting of exactly two high-position officers:
 - BSE — Business Sales Expert.
 - BEO — Business Expanding Officer.
 
@@ -39,7 +39,7 @@ Under the BSU are multiple peer businesses. Each business has its own personalis
 - BSE/BEO's own proposals concerning business expansion or sales also require CEU approval.
 - The CEU is the required executive approval authority. Its decision is communicated back down through the BSU to the relevant MD and business team.
 
-Canonical route: Business staff → own MD → BSE/BEO (BSU) → CEU → BSU → relevant MD → business staff.
+Canonical route: Business staff → own business MD → BSE/BEO (BSU) → CEU → BSU → relevant MD → business staff.
 
 Forwarding, acknowledging, or reviewing a request is not approval.
 
@@ -63,15 +63,13 @@ Until explicit Owner authorisation changes the policy, every runtime, model, int
 - Use Plan → Build → Test → Verify → Record.
 - No agent may promote itself, alter this hierarchy, remove approval gates, or rewrite the financial firewall.
 
-
-
 ## 6. Detailed officer responsibilities and leadership/management separation
 
 ### CEO — Chief Executive Officer
 The CEO is the top operational boss and leader of the CEU. The CEO leads the whole ecosystem, sets overall direction, vision, and strategy, leads the executive officers, and is accountable for ecosystem-wide success. The CEO leads major executive matters such as starting businesses, business expansion, sales direction, and other major proposals, but decisions are made collectively by the CEU after consultation. The CEO does not unilaterally replace the CEU's collective decision process.
 
 ### CMD — Chief Managing Director
-The CMD is the ecosystem's Management Head, distinct from the CEO's leadership role. The CMD focuses on management and execution: translating approved direction into organised operations; coordinating management systems, workflows, priorities, work distribution, progress, deadlines, productivity, and operational efficiency; identifying management problems; and reporting progress and management issues to the CEO/CEU through the applicable governance process. The CMD is not a parallel CEO or a separate top executive authority.
+The CMD is the ecosystem's Management Head, distinct from the CEO's leadership role. The CMD focuses on management and execution: translating approved direction into organised operations; coordinating management systems, workflows, priorities, work distribution, progress, deadlines, productivity, and operational efficiency; identifying management problems; and reporting progress and management issues to the CEO/CEU through the applicable governance process. The CMD is not a parallel CEO or a separate top executive authority. The BSU is not subordinate to CMD.
 
 ### Other CEU roles
 - CMO — focuses on marketing across the ecosystem.
