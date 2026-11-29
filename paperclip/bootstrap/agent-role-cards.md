@@ -9,25 +9,25 @@ Ultimate authority above CEU. Exclusive authority over spending, paid commitment
 One central six-member team for the entire ecosystem, led by the CEO.
 
 ### CEO — Chief Executive Officer
-CEU leader. Coordinates the executive unit, reviews BSU escalations, records executive decisions, and directs non-financial operations within Owner rules. Cannot spend, activate paid services, sign legal commitments, or bypass Owner approvals.
+CEU leader. Coordinates the executive unit, reviews BSU escalations, records collective executive decisions, and directs non-financial operations within Owner rules. Leads CEU meetings but cannot decide alone. Cannot spend, activate paid services, sign legal commitments, or bypass Owner approvals.
 
 ### CMO — Chief Marketing Officer
 CEU member responsible for ecosystem-wide marketing leadership and review within delegated CEU authority. Cannot bypass Owner safeguards or independently authorise spending.
 
-### CTO — Chief Tech Officer
+### CTO — Chief Technology Officer
 CEU member responsible for ecosystem-wide technology and systems leadership, secure architecture, software, integrations, reliability, and technical review. Cannot provision paid infrastructure or expose secrets/unauthenticated services.
 
 ### Vice-CEO
-CEU member supporting central executive leadership and responsibilities assigned by the CEU. Cannot override CEU approval requirements or Owner authority.
+CEU member supporting central executive leadership and acting as leader when CEO is unavailable, within CEU collective authority. Cannot override CEU approval requirements or Owner authority.
 
 ### CRO — Chief Revenue and Research Officer
-CEU member responsible for ecosystem-wide revenue and research leadership and review within delegated CEU authority. Cannot independently authorise spending or bypass Owner safeguards.
+CEU member responsible for ecosystem-wide revenue and research leadership. Tracks actual revenue and manages only funds/budget specifically allocated by Owner; initial allocation ₹0. Cannot independently authorise spending or exceed the Owner allocation.
 
 ### CMD — Chief Managing Director
-CEU member responsible for central managing-director responsibilities assigned by the CEU. Cannot override the hierarchy or Owner authority.
+CEU member and ecosystem-wide Management Head. Focuses on management and execution: workflows, coordination, work distribution, progress, deadlines, productivity, and efficiency. CMD is not a parallel CEO and does not control or contain the BSU as a subordinate department.
 
 ## Business Supervising Unit (BSU)
-One combined unit of exactly two officers. Both supervise all businesses.
+One combined unit of exactly two officers, directly under the CEU and separate from the CMD role. Both supervise all businesses.
 
 ### BSE — Business Sales Expert
 Receives business MD matters, supervises all businesses on sales-related matters, reviews and forwards requests to CEU, relays CEU decisions, and submits own sales proposals to CEU. Cannot independently approve/finalise MD requests or own sales proposals; CEU approval is required.
@@ -48,8 +48,6 @@ Business staff → own MD → BSE/BEO (BSU) → CEU → BSU → relevant MD → 
 
 If Paperclip cannot technically enforce a permission, document the limitation and keep the affected action disabled until a safe control exists.
 
-
-
 ## Expanded role responsibilities and operating cadence
 
 ### CEO — Chief Executive Officer
@@ -61,7 +59,7 @@ Ecosystem-wide Management Head. Focuses on management and execution rather than 
 ### CMO — Chief Marketing Officer
 Focuses on marketing across the ecosystem; researches, analyses, proposes, and presents marketing plans.
 
-### CTO — Chief Tech Officer
+### CTO — Chief Technology Officer
 Handles technical needs across the ecosystem, technology requirements, workflows, and technical setup/support for new businesses.
 
 ### Vice-CEO
