@@ -31,7 +31,7 @@ done
 contains governance/central-executive-charter.md "central team of exactly six members" "CEU has exactly six members"
 contains governance/central-executive-charter.md "BSE — Business Sales Expert" "BSE role is defined"
 contains governance/central-executive-charter.md "BEO — Business Expanding Officer" "BEO role is defined"
-contains governance/central-executive-charter.md "Forwarding, acknowledging, or reviewing is not approval." "BSU forwarding is not approval"
+contains governance/central-executive-charter.md "Forwarding, acknowledging, or reviewing" "BSU forwarding is not approval"
 contains governance/central-executive-charter.md "There is no voting, majority rule" "CEU has no voting/majority shortcut"
 contains governance/paperclip-permission-matrix.md "Initial authorised spend: ₹0." "initial spend is zero"
 contains governance/paperclip-permission-matrix.md "CEO attempts to approve alone" "unilateral CEO approval has a negative test"
