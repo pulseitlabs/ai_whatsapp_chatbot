@@ -14,6 +14,13 @@ function mock(){
       const a={id:'a'+(++n),name:b.name,role:b.role,title:b.title,reportsTo:b.reportsTo??null,budgetMonthlyCents:0,status:'paused'};
       store.set(a.name,a); return {agent:a};
     }
+    if(path.startsWith('/api/agents/') && path.endsWith('/permissions') && opts.method==='PATCH'){
+      const id=decodeURIComponent(path.split('/')[3]);
+      const agent=[...store.values()].find(a=>a.id===id);
+      assert.ok(agent,'permission target exists');
+      agent.permissions={...opts.body};
+      return {agent:{...agent,permissions:agent.permissions,access:{canAssignTasks:opts.body.canAssignTasks}}};
+    }
     throw Error('Unexpected request '+path);
   };
   return {store,calls,apiCall};
@@ -24,6 +31,12 @@ test('creates and verifies eight central officers with zero budgets',async()=>{
   assert.equal(m.store.get('CEO').reportsTo,null);
   for(const n of ['CMO','CTO','Vice-CEO','CRO','CMD','BSE','BEO']) assert.equal(m.store.get(n).reportsTo,m.store.get('CEO').id);
   assert.equal(m.calls.filter(c=>c.method==='POST').length,8);
+  assert.equal(m.calls.filter(c=>c.method==='PATCH').length,8);
+  assert.equal(m.store.get('CEO').permissions.canCreateAgents,true);
+  for(const n of ['CMO','CTO','Vice-CEO','CRO','CMD','BSE','BEO']) assert.equal(m.store.get(n).permissions.canCreateAgents,false);
+  for(const n of ['CEO','CMD','BSE','BEO']) assert.equal(m.store.get(n).permissions.canAssignTasks,true);
+  for(const n of ['CMO','CTO','Vice-CEO','CRO']) assert.equal(m.store.get(n).permissions.canAssignTasks,false);
+  for(const agent of m.store.values()) assert.equal(agent.permissions.canCreateSkills,false);
 });
 test('is idempotent',async()=>{
   const m=mock(); await bootstrap({companyId:'c1',apiCall:m.apiCall}); await bootstrap({companyId:'c1',apiCall:m.apiCall});
