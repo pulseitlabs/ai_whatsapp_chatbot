@@ -31,6 +31,8 @@ Every stage follows: **Build → Test → Verify → proceed**.
 ## Current status
 
 - GitHub repository write access: verified.
+- GitHub Education student benefits application: submitted on 2026-11-29; pending review. This is a possible route to eligible student resources, not an approved benefit or hosting allocation yet.
+- Central executive charter and business-unit operating standard: documented in `governance/central-executive-charter.md` and `docs/operations/business-unit-operating-standard.md`.
 - Paperclip deployment: not yet performed.
 - Hosting: no provider has yet been verified against all required constraints (₹0 recurring, no card, persistent storage, and reliable always-on execution).
 - AI runtime: no zero-cost, authorised production model/runtime has yet been provisioned.
