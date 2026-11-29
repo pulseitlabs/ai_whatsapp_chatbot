@@ -16,7 +16,7 @@ Owner
     ├── CTO — Chief Technology Officer
     ├── Vice-CEO
     ├── CRO — Chief Revenue and Research Officer
-    └── CMD — Chief Managing Director
+    ├── CMD — Chief Managing Director
     └── BSU (Level 3 — separate two-officer unit under CEU authority, not under CMD)
         ├── BSE — Business Sales Expert
         └── BEO — Business Expanding Officer
