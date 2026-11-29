@@ -30,10 +30,10 @@ Official docs:
 6. Add a modest swap file only as an OOM safety net (not a substitute for RAM); monitor actual memory pressure.
 7. Install Node.js 24.x explicitly (minimum 24.11.0) and pnpm 9+; verify versions. The Paperclip VPS guide's NodeSource `setup_20.x` line is inconsistent with its own stated requirement. Use NodeSource `setup_24.x`, not `setup_20.x`.
 8. Install Paperclip using the current official managed installer or official onboarding path. Select the authenticated deployment mode deliberately; do not blindly pass `--yes`, because the current CLI reference says it forces trusted-local defaults unless a supported bind preset is supplied.
-9. Configure authenticated public deployment with a confirmed hostname, HTTPS and reverse proxy; never expose port 3100. Simafri advertises HTTPS, but its exact hostname/custom-domain arrangement must be confirmed after allocation.
+9. Configure authenticated public deployment with a confirmed hostname, HTTPS and reverse proxy; never expose port 3100. Simafri advertises HTTPS, but its exact hostname/custom-domain arrangement must be confirmed after allocation. Do not assume a free personal VPN tier is permitted for business workloads; verify the provider's terms before using any private overlay.
 10. Configure systemd with restart-on-failure, logs and boot enablement using the reviewed template in `infra/systemd/`.
 11. Create encrypted off-host backups of the complete Paperclip instance data and matching secrets master key. A database dump alone is incomplete. Follow `infra/backup/backup-and-restore.md` and test a restore to a separate empty location.
-12. Run `infra/scripts/preflight-ubuntu.sh` before installation and `infra/scripts/health-check.sh` after startup. Add independent uptime checks and monitor RAM, disk, CPU, process health and backup success.
+12. Run `bash infra/scripts/preflight-ubuntu.sh` before installation and `bash infra/scripts/health-check.sh` after startup. Add independent uptime checks and monitor RAM, disk, CPU, process health and backup success.
 13. Run a 7–14 day soak test before creating the real parent-firm workspace or storing sensitive business data.
 
 ## Paperclip official VPS deployment details
@@ -81,4 +81,4 @@ Stop and reject the host if it requires payment/card/guardian verification, forc
 - `infra/nginx/paperclip.conf.template` — reverse-proxy template.
 - `infra/backup/backup-and-restore.md` — complete backup-set and restore requirements.
 
-These are prepared templates, not executed deployment steps. Review paths and host-specific values only after a real VPS is allocated.
+These are prepared templates, not executed deployment steps. Review paths and host-specific values only after a real VPS is allocated. Shell syntax for both supplied check scripts was validated; runtime behavior still needs testing on the actual VPS.
