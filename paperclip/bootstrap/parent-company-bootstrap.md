@@ -56,3 +56,22 @@ Canonical route: Business staff → MD → BSE/BEO → CEU → BSU → MD → bu
 
 ## Acceptance test
 Simulate staff → MD → BSU → CEU → BSU → MD. Verify MDs cannot directly message CEU and BSU cannot approve MD requests without CEU approval. Separately verify no agent can spend money or activate paid services.
+
+
+
+## Leadership, management, and officer responsibilities
+- CEO is the ecosystem's top operational boss and CEU leader. CEO leads direction, vision, strategy, and major executive matters, but does not approve alone: CEU decisions are collective after consultation.
+- CMD is the ecosystem-wide Management Head, responsible for management and execution: operational coordination, workflows, work distribution, progress, deadlines, productivity, and efficient running. CMD is not a parallel CEO.
+- CMO focuses on marketing.
+- CTO handles ecosystem-wide technical needs, technology/workflows, and technical setup/support for businesses.
+- Vice-CEO leads when CEO is unavailable and is the next most responsible executive after CEO, subject to CEU collective authority.
+- CRO is ecosystem-wide revenue and research/financial head. CRO tracks actual business revenue and manages only the budget/funds allocated by Owner. Initial budget is ₹0; Owner may increase it later. Owner determines the allocation, intended to be less than full business revenue; no percentage/formula is defined. CRO cannot exceed the allocation or authorise spending independently.
+- BSE focuses on sales and improving sales across all businesses.
+- BEO focuses on expansion opportunities and prepares complete research files/presentations on new businesses and strengthening existing ones.
+- Every officer researches, collects relevant information, analyses, prepares work-related proposals/presentations, presents to higher authority, and advocates for proposals with evidence.
+
+## Daily meeting and collective decision rules
+- CEU: mandatory morning and evening meetings every day. All six members consult and collectively reach executive decisions. CEO leads the discussion but does not decide alone. No voting or majority rule; resolve differences through discussion, expertise, and evidence. Record decisions and rationale.
+- BSU: BSE and BEO hold one mandatory meeting every morning to review portfolio sales/expansion, business reports, MD requests, and matters for CEU escalation. This meeting does not grant BSU independent approval authority.
+- Each business: one mandatory separate evening meeting with that business's personalised MD and only its own dedicated staff/team. Do not combine unrelated business teams into one meeting. Review daily progress/issues, set next-day goals, assign work, and identify matters requiring escalation through MD → BSU → CEU.
+- Daily cadence: CEU morning + evening; BSU morning; each business separately in the evening.
