@@ -10,21 +10,20 @@ Status: Owner-defined organisational structure documented; ready for Paperclip o
 ## Official organisational hierarchy
 
 Owner
-└── Chief Executive Unit (CEU) — exactly six members
+└── CEU (Level 2 — six-member central executive unit)
     ├── CEO — Chief Executive Officer (leader)
     ├── CMO — Chief Marketing Officer
     ├── CTO — Chief Technology Officer
     ├── Vice-CEO
     ├── CRO — Chief Revenue and Research Officer
     └── CMD — Chief Managing Director
-
-└── Business Supervising Unit (BSU) — exactly two officers, under CEU
-    ├── BSE — Business Sales Expert
-    └── BEO — Business Expanding Officer
-        └── All businesses as peer units under the common BSU
-            ├── Each business: personalised MD + dedicated team
-            ├── Each business: personalised MD + dedicated team
-            └── Further businesses as created
+    └── BSU (Level 3 — separate two-officer unit under CEU authority, not under CMD)
+        ├── BSE — Business Sales Expert
+        └── BEO — Business Expanding Officer
+            └── All businesses as peer units under the common BSU
+                ├── Each business: personalised MD + dedicated team
+                ├── Each business: personalised MD + dedicated team
+                └── Further businesses as created
 
 The BSU is a separate unit under the CEU, not a department under the CMD. The BSU is one combined unit of BSE and BEO. Both supervise the entire portfolio. Businesses are not split into separate BSE/BEO groups or fixed two-business partitions.
 
