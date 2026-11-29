@@ -1,0 +1,26 @@
+# Review paths and environment before installing.
+# Install as /etc/systemd/system/paperclip.service only after the VPS passes preflight.
+[Unit]
+Description=Paperclip Parent Company Control Plane
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=paperclip
+Group=paperclip
+WorkingDirectory=/home/paperclip
+Environment=HOME=/home/paperclip
+Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/home/paperclip/.local/bin
+EnvironmentFile=/home/paperclip/paperclip.env
+ExecStart=/usr/bin/npx paperclipai run
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=45
+KillSignal=SIGTERM
+UMask=0077
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
