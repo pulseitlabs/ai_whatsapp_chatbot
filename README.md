@@ -1,42 +1,52 @@
 # Autonomous AI Parent Firm
 
-This repository is the source of truth for the user's autonomous AI parent-firm infrastructure. **Paperclip is the required central headquarters/control plane**; GitHub is source control and deployment configuration.
+This repository is the source of truth for the user's autonomous AI parent-firm infrastructure. Paperclip is the required central headquarters/control plane; GitHub is source control and documentation.
 
 ## Mission
+Build a parent organisation coordinating multiple AI-run businesses. The Founder/Owner retains legal ownership and exclusive authority over money and binding commitments.
 
-Build a parent organisation that can create, own operationally, and coordinate multiple AI-run businesses. The Founder retains legal ownership and exclusive authority over money and binding commitments. The Central CEO controls non-financial operations within the governance rules.
+## Official organisational hierarchy (Owner-defined)
+1. Owner — ultimate authority.
+2. Chief Executive Unit (CEU) — exactly six members: CEO (leader), CMO (Chief Marketing Officer), CTO (Chief Tech Officer), Vice-CEO, CRO (Chief Revenue and Research Officer), and CMD (Chief Managing Director).
+3. Business Supervising Unit (BSU) — exactly two officers: BSE (Business Sales Expert) and BEO (Business Expanding Officer). Together they supervise every business.
+4. All businesses — peer units under the common BSU; each has its own personalised Managing Director and dedicated team. No fixed two-business partitions or separate BSE/BEO business branches.
+
+### Mandatory communication and approval chain
+Business staff → own MD → BSE/BEO (BSU) → CEU → BSU → relevant MD → business staff.
+
+- MDs may communicate business matters only to BSE/BEO; they cannot directly contact CEU executives.
+- BSE/BEO are the exclusive bridge for MD matters. They may forward requests but cannot independently approve/finalise MD requests.
+- CEU approval is required for MD requests and proposals.
+- BSE/BEO's own proposals about sales or business expansion also require CEU approval.
+- Owner's financial firewall remains separately binding; CEU approval never authorises spending by itself.
+
+Full source of truth: governance/central-executive-charter.md. Paperclip onboarding and role cards: paperclip/bootstrap/.
 
 ## Non-negotiable operating rules
-
-1. **₹0 initial spend.** Use only genuinely free resources until the Founder explicitly authorises a specific paid budget.
-2. No paid models, APIs, hosting, subscriptions, agents, employees, or upgrades without that explicit authorisation.
-3. The CEO may monitor finances and recommend spending, but may not spend, subscribe, purchase, initiate paid trials that convert, or make financial commitments.
+1. ₹0 initial spend; use only genuinely free resources until Owner explicitly authorises a specific paid budget.
+2. No paid models, APIs, hosting, subscriptions, agents, employees, or upgrades without that authorisation.
+3. CEU may monitor finances and recommend spending, but may not spend, subscribe, purchase, or make financial commitments.
 4. No secrets, API keys, passwords, recovery codes, or personal data in Git.
-5. No public exposure of Paperclip without authenticated mode, HTTPS, and a reviewed security configuration.
-6. Do not claim a stage is complete until it has been deployed and its acceptance checks pass.
-7. No business may invent customer facts, misrepresent capabilities, or bypass legal, age, platform, or regulatory requirements.
+5. No public Paperclip exposure without authentication, HTTPS, and reviewed security.
+6. Do not claim a stage complete until deployed and acceptance checks pass.
+7. No business may invent customer facts or bypass legal, age, platform, or regulatory requirements.
 
 ## Seven-stage execution roadmap
+1. Foundation & Infrastructure — Paperclip, durable hosting, database, storage, backups, security, Android dashboard.
+2. Central Leadership & Executive Team — implement the Owner-defined CEU and BSU hierarchy.
+3. Autonomous Intelligence — research, strategy, non-financial decisions, problem-solving.
+4. Business Creation & Expansion — identify opportunities, establish businesses, brands, products.
+5. AI Workforce & Operations — free AI employees, dedicated teams, shared specialists.
+6. Self-Improvement & Growth — performance reviews, workflow optimisation, new markets and ventures.
+7. Full Autonomy & Founder Dashboard — monitoring, reports, alerts, approximately 1% Founder involvement.
 
-1. **Foundation & Infrastructure** — Paperclip from Day 1, durable hosting, database, storage, backups, security, Android-accessible dashboard.
-2. **Central Leadership & Executive Team** — central CEO, specialised managers, hierarchy and governance.
-3. **Autonomous Intelligence** — market research, strategy, non-financial decisions and problem-solving.
-4. **Business Creation & Expansion** — identify opportunities, establish businesses, brands and products.
-5. **AI Workforce & Operations** — free AI employees, role assignment, dedicated teams and shared specialists.
-6. **Self-Improvement & Growth** — performance reviews, workflow optimisation, new markets and ventures.
-7. **Full Autonomy & Founder Dashboard** — monitoring, reports, alerts and approximately 1% founder involvement.
-
-Every stage follows: **Build → Test → Verify → proceed**.
+Every stage follows Build → Test → Verify → proceed.
 
 ## Current status
-
 - GitHub repository write access: verified.
-- GitHub Education student benefits application: submitted on 2026-11-29; pending review. This is a possible route to eligible student resources, not an approved benefit or hosting allocation yet.
-- Central executive charter and business-unit operating standard: documented in `governance/central-executive-charter.md` and `docs/operations/business-unit-operating-standard.md`.
-- Paperclip deployment: not yet performed; bootstrap specification and least-privilege agent role cards are prepared under `paperclip/bootstrap/`.
-- Preferred conditional host: Simafri Student VPS (1 vCPU / 2 GB / 20 GB, free 10 months, subject to stock and verified GitHub Student Developer Pack or partner-school eligibility). GitHub Education application is pending; no server allocated yet.
-- Hosting acceptance: still pending actual VPS allocation, terms review, SSH access, resource verification, and backup/restore checks.
-- AI runtime: no zero-cost, authorised production model/runtime has yet been provisioned.
-- Founder financial firewall: documented in `governance/financial-firewall.md`.
-
-See `docs/architecture/target-architecture.md`, `docs/decisions/hosting-gate.md`, and `docs/runbooks/deployment.md`.
+- Owner-defined hierarchy: documented in charter, bootstrap specification, role cards, and business-unit operating standard.
+- GitHub Education application: submitted 2026-11-29; pending review at last check.
+- Paperclip deployment: not yet performed.
+- Simafri Student VPS: conditional candidate only; no server allocated yet.
+- AI runtime: no zero-cost, authorised production model/runtime provisioned.
+- Founder financial firewall: governance/financial-firewall.md.
