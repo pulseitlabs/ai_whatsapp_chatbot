@@ -41,6 +41,7 @@ test('creates and verifies eight central officers with zero budgets',async()=>{
 test('is idempotent',async()=>{
   const m=mock(); await bootstrap({companyId:'c1',apiCall:m.apiCall}); await bootstrap({companyId:'c1',apiCall:m.apiCall});
   assert.equal(m.calls.filter(c=>c.method==='POST').length,8);
+  assert.equal(m.calls.filter(c=>c.method==='PATCH').length,16);
 });
 test('fails closed on an existing hierarchy mismatch',async()=>{
   const m=mock(); m.store.set('CEO',{id:'ceo',name:'CEO',role:'ceo',title:'Wrong',reportsTo:null,budgetMonthlyCents:0});
