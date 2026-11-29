@@ -23,10 +23,12 @@ Status: prepared templates only. No server has been provisioned and nothing here
 
 ## Files in this pack
 
-- `scripts/preflight-ubuntu.sh`: read-only host suitability checks.
-- `scripts/health-check.sh`: local service and HTTP health checks.
+- `scripts/preflight-ubuntu.sh`: read-only host suitability checks; run with `bash infra/scripts/preflight-ubuntu.sh`.
+- `scripts/health-check.sh`: local service and HTTP health checks; run with `bash infra/scripts/health-check.sh`.
 - `systemd/paperclip.service.template`: system service template; review executable paths and hostname before installing.
 - `nginx/paperclip.conf.template`: reverse-proxy template; replace the placeholder hostname.
+- `paperclip.env.template`: authenticated deployment environment template.
+- `backup/backup-and-restore.md`: complete disaster-recovery backup set and restore-test procedure.
 
 ## Hard stop rules
 
