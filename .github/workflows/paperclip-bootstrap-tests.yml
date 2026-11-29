@@ -1,0 +1,24 @@
+name: Paperclip bootstrap tests
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'infra/scripts/bootstrap-paperclip.mjs'
+      - 'infra/scripts/test-bootstrap-paperclip.mjs'
+      - '.github/workflows/paperclip-bootstrap-tests.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'infra/scripts/bootstrap-paperclip.mjs'
+      - 'infra/scripts/test-bootstrap-paperclip.mjs'
+      - '.github/workflows/paperclip-bootstrap-tests.yml'
+jobs:
+  node-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --check infra/scripts/bootstrap-paperclip.mjs
+      - run: node --test infra/scripts/test-bootstrap-paperclip.mjs
