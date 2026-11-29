@@ -18,6 +18,7 @@ This ledger tracks Stage 1 only: a persistent, secure, recoverable Paperclip HQ 
 - [x] Nginx and systemd templates added under `infra/`.
 - [x] Read-only host preflight and health-check scripts added under `infra/scripts/`.
 - [x] Backup/restore requirements documented, including the database, uploads, agent files, environment and matching secrets key.
+- [x] A vendor clarification email draft prepared for Simafri (not sent); it asks about payment/card requirements, automatic renewal, HTTPS/domain, business-use eligibility, backup restore, export, age/guardian requirements and stock.
 
 ## Blocked / not completed
 
@@ -25,7 +26,7 @@ This ledger tracks Stage 1 only: a persistent, secure, recoverable Paperclip HQ 
 - [ ] Simafri student VPS request. Requires GitHub Student Developer Pack approval or a partner-school confirmation; limited stock.
 - [ ] Actual VPS allocation and SSH access.
 - [ ] Verify actual vCPU, RAM, disk, OS, public IP, reboot persistence, and terms.
-- [ ] Confirm the provider's HTTPS hostname/custom-domain requirements and backup restore process.
+- [ ] Confirm the provider's HTTPS hostname/custom-domain requirements and backup restore process using the prepared vendor email draft.
 - [ ] Confirm no card, paid renewal, or automatic charge is required.
 - [ ] Select a durable off-host backup destination and test restoration.
 - [ ] Deploy Paperclip in authenticated mode.
