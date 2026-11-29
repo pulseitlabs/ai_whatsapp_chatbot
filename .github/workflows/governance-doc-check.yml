@@ -1,0 +1,19 @@
+name: Governance document checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate-governance:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Validate hierarchy and approval safeguards
+        run: bash infra/scripts/validate-governance-docs.sh
