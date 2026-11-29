@@ -33,8 +33,9 @@ Every stage follows: **Build → Test → Verify → proceed**.
 - GitHub repository write access: verified.
 - GitHub Education student benefits application: submitted on 2026-11-29; pending review. This is a possible route to eligible student resources, not an approved benefit or hosting allocation yet.
 - Central executive charter and business-unit operating standard: documented in `governance/central-executive-charter.md` and `docs/operations/business-unit-operating-standard.md`.
-- Paperclip deployment: not yet performed.
-- Hosting: no provider has yet been verified against all required constraints (₹0 recurring, no card, persistent storage, and reliable always-on execution).
+- Paperclip deployment: not yet performed; bootstrap specification and least-privilege agent role cards are prepared under `paperclip/bootstrap/`.
+- Preferred conditional host: Simafri Student VPS (1 vCPU / 2 GB / 20 GB, free 10 months, subject to stock and verified GitHub Student Developer Pack or partner-school eligibility). GitHub Education application is pending; no server allocated yet.
+- Hosting acceptance: still pending actual VPS allocation, terms review, SSH access, resource verification, and backup/restore checks.
 - AI runtime: no zero-cost, authorised production model/runtime has yet been provisioned.
 - Founder financial firewall: documented in `governance/financial-firewall.md`.
 
