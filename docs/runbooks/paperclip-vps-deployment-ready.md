@@ -1,6 +1,6 @@
 # Paperclip VPS Deployment Runbook (Prepared, Not Yet Executed)
 Last checked: 2026-11-29
-Target: Ubuntu 24.04 LTS; Simafri's advertised 1 vCPU / 2 GB / 20 GB is the current conditional minimum candidate; 4 GB RAM is preferred for headroom.
+Target: Ubuntu 24.04 LTS; Simafri's advertised 1 vCPU / 2 GB / 20 GB is the current conditional minimum candidate; 4 GB RAM is preferred for headroom. Infrastructure templates and read-only checks are in `infra/`.
 
 ## Current gate
 Simafri VPS for Students is the preferred conditional candidate: its official offer advertises 1 vCPU, 2 GB RAM, 20 GB mirrored NVMe, root SSH, nightly encrypted off-host backups (seven days), HTTPS and anti-DDoS, free for 10 months, subject to stock. Eligibility requires either a partner school or an approved GitHub Student Developer Pack. The user's GitHub Education application is pending; no VPS is allocated and no deployment has started. See `docs/decisions/simafri-candidate-confirmed-conditional.md`.
@@ -9,7 +9,7 @@ No host is approved yet. Do not provision on GratisVPS, FreeVPS.edu.pl, or anoth
 
 ## Paperclip official requirements
 - Node.js 24.11.0 or newer.
-- pnpm 9.15 or newer (use the current official Paperclip installation guide at deployment time).
+- pnpm 9 or newer (verify the exact supported release at deployment time).
 - Paperclip's official VPS guide says 1 vCPU / 2 GB RAM is enough to get started.
 - Use a dedicated unprivileged `paperclip` Linux user. Do not run Paperclip/PostgreSQL as root.
 - Keep Paperclip bound to 127.0.0.1:3100. Never expose port 3100 publicly.
@@ -28,12 +28,12 @@ Official docs:
 4. Create a dedicated sudo-capable admin and a separate system user named `paperclip`.
 5. Patch Ubuntu; enable unattended security updates, UFW, SSH key authentication and fail2ban. Disable password SSH after confirming key login works.
 6. Add a modest swap file only as an OOM safety net (not a substitute for RAM); monitor actual memory pressure.
-7. Install Node.js 24.11+ and pnpm 9.15+ using the current official Paperclip installation guide; verify versions. Do not use stale Node 20 installation commands.
-8. Install Paperclip using the current official managed installer or official onboarding path. Current upstream docs show `npx paperclipai@latest onboard --yes`; use the managed install path for a persistent server, pin a tested release before production, and verify the exact instructions at deployment time.
-9. Configure authenticated deployment. For public access, use a real domain, Nginx/Caddy and HTTPS; never expose port 3100. If no domain is available, use a private authenticated access path such as a verified private overlay network, not an unauthenticated public tunnel.
-10. Configure systemd with restart-on-failure, logs, resource limits and boot enablement.
-11. Create encrypted offsite backups of the complete Paperclip instance data and secrets master key. Test a restore to a separate empty location.
-12. Add external uptime checks and alerts. Monitor RAM, swap, disk, CPU, process health and backup success.
+7. Install Node.js 24.x explicitly (minimum 24.11.0) and pnpm 9+; verify versions. The Paperclip VPS guide's NodeSource `setup_20.x` line is inconsistent with its own stated requirement. Use NodeSource `setup_24.x`, not `setup_20.x`.
+8. Install Paperclip using the current official managed installer or official onboarding path. Select the authenticated deployment mode deliberately; do not blindly pass `--yes`, because the current CLI reference says it forces trusted-local defaults unless a supported bind preset is supplied.
+9. Configure authenticated public deployment with a confirmed hostname, HTTPS and reverse proxy; never expose port 3100. Simafri advertises HTTPS, but its exact hostname/custom-domain arrangement must be confirmed after allocation.
+10. Configure systemd with restart-on-failure, logs and boot enablement using the reviewed template in `infra/systemd/`.
+11. Create encrypted off-host backups of the complete Paperclip instance data and matching secrets master key. A database dump alone is incomplete. Follow `infra/backup/backup-and-restore.md` and test a restore to a separate empty location.
+12. Run `infra/scripts/preflight-ubuntu.sh` before installation and `infra/scripts/health-check.sh` after startup. Add independent uptime checks and monitor RAM, disk, CPU, process health and backup success.
 13. Run a 7–14 day soak test before creating the real parent-firm workspace or storing sensitive business data.
 
 ## Paperclip official VPS deployment details
@@ -46,10 +46,11 @@ The current official guide describes:
   - `PAPERCLIP_DEPLOYMENT_EXPOSURE=public`
   - `PAPERCLIP_AUTH_PUBLIC_BASE_URL=https://<your-hostname>`
   - `PAPERCLIP_ALLOWED_HOSTNAMES=<your-hostname>`
-- `npx paperclipai onboard --yes`
+- `npx paperclipai onboard` with the authenticated + public deployment choices selected deliberately; do not blindly use `--yes` because current CLI documentation says it forces trusted-local defaults unless a supported bind preset is supplied.
+- Node.js 24.11.0+; the VPS guide's NodeSource `setup_20.x` line is stale/inconsistent, so use the explicit NodeSource `setup_24.x` line and verify the installed version.
 - systemd service with `Restart=on-failure`
 - Nginx reverse proxy to `127.0.0.1:3100`, TLS through Let's Encrypt.
-Do not copy example domain names literally. The official guide's exact instructions should be rechecked at deployment time.
+Do not copy example domain names literally. The current Paperclip CLI setup reference and VPS guide have some conflicting onboarding defaults; choose authenticated + public interactively, then run `paperclipai doctor` and inspect the effective config before exposing the service. Official docs: https://docs.paperclip.ing/guides/getting-started/installation/ and https://docs.paperclip.ing/reference/cli/setup-commands/.
 
 ## Acceptance tests (all must pass)
 - [ ] VM allocation matches promised resources.
@@ -60,6 +61,7 @@ Do not copy example domain names literally. The official guide's exact instructi
 - [ ] Disk and DB survive forced restart.
 - [ ] Backup exists off-host, encrypted, and restore is proven.
 - [ ] HTTPS/authentication works; port 3100 is not public.
+- [ ] Provider's HTTPS hostname/custom-domain arrangement is confirmed in writing; no paid domain or certificate dependency is silently introduced.
 - [ ] Support responds to a test ticket within a reasonable time.
 - [ ] Provider's terms permit this workload and allow data export/migration.
 - [ ] No card, paid add-on, forced ad click, or surprise verification is required.
@@ -67,3 +69,16 @@ Do not copy example domain names literally. The official guide's exact instructi
 
 ## Stop conditions
 Stop and reject the host if it requires payment/card/guardian verification, forced ad-clicks, unknown downloads, broad personal documents without a justified privacy basis, public unauthenticated Paperclip, or terms allowing instant deletion without export. Do not weaken the financial firewall to make deployment appear complete.
+
+
+## Prepared infrastructure files
+
+- `infra/README.md` — deployment architecture and hard stop rules.
+- `infra/paperclip.env.template` — authenticated public deployment environment template.
+- `infra/scripts/preflight-ubuntu.sh` — read-only host checks.
+- `infra/scripts/health-check.sh` — service, liveness and database readiness checks.
+- `infra/systemd/paperclip.service.template` — persistent service template.
+- `infra/nginx/paperclip.conf.template` — reverse-proxy template.
+- `infra/backup/backup-and-restore.md` — complete backup-set and restore requirements.
+
+These are prepared templates, not executed deployment steps. Review paths and host-specific values only after a real VPS is allocated.
