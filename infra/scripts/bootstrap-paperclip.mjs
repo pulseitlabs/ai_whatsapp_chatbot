@@ -70,12 +70,30 @@ export async function bootstrap({companyId=COMPANY_ID,apiCall=api,log=()=>{}}={}
     if(!created?.id) throw new Error('Paperclip returned no ID for '+spec.name);
     ids.set(spec.name,created.id); log('CREATED '+spec.name+' (paused setup draft; no runtime/model)');
   }
+  const permissionResults=new Map();
+  for(const spec of ROLES) {
+    const agentId=ids.get(spec.name);
+    const permissions={
+      canCreateAgents: spec.name==='CEO',
+      canCreateSkills: false,
+      canAssignTasks: ['CEO','CMD','BSE','BEO'].includes(spec.name),
+    };
+    const saved=unwrap(await apiCall('/api/agents/'+encodeURIComponent(agentId)+'/permissions',{method:'PATCH',body:permissions}));
+    const effective=saved?.access?.canAssignTasks;
+    if(saved?.permissions?.canCreateAgents!==permissions.canCreateAgents ||
+       saved?.permissions?.canCreateSkills!==false ||
+       effective!==permissions.canAssignTasks) {
+      throw new Error('Permission verification failed for '+spec.name+'; refusing to report bootstrap success.');
+    }
+    permissionResults.set(spec.name,permissions);
+    log('PERMISSIONS '+spec.name+': hiring='+(permissions.canCreateAgents?'ON':'OFF')+', broad task assignment='+(permissions.canAssignTasks?'ON':'OFF')+', skill creation=OFF');
+  }
   const checkRaw=await apiCall('/api/companies/'+cid+'/agents');
   const check=Array.isArray(checkRaw)?checkRaw:(checkRaw?.agents??[]);
   const byName=new Map(check.map(a=>[a.name,a]));
   const bad=ROLES.filter(s=>{const a=byName.get(s.name);return !a||a.role!==s.role||a.title!==s.title||(a.reportsTo??null)!==(s.manager?byName.get(s.manager)?.id:null)||Number(a.budgetMonthlyCents??0)!==0||a.status!=='paused';});
   if(bad.length) throw new Error('Post-create verification failed: '+bad.map(x=>x.name).join(', '));
-  return {companyId,verified:ROLES.length,agents:ROLES.map(s=>({name:s.name,id:byName.get(s.name).id,status:byName.get(s.name).status??'unknown'}))};
+  return {companyId,verified:ROLES.length,agents:ROLES.map(s=>({name:s.name,id:byName.get(s.name).id,status:byName.get(s.name).status??'unknown',permissions:permissionResults.get(s.name)}))};
 }
 
 async function main(){
