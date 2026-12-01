@@ -12,6 +12,7 @@ on:
     paths:
       - 'infra/scripts/bootstrap-paperclip.mjs'
       - 'infra/scripts/test-bootstrap-paperclip.mjs'
+      - 'infra/scripts/prepare-paperclip-ubuntu.sh'
       - '.github/workflows/paperclip-bootstrap-tests.yml'
 jobs:
   node-tests:
