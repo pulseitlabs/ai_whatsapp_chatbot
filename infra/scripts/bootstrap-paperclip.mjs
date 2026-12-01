@@ -9,9 +9,9 @@ const API_KEY = process.env.PAPERCLIP_API_KEY;
 const ROLES = [
   { name:'CEO', role:'ceo', title:'Chief Executive Officer', manager:null,
     prompt:"You lead the six-member CEU. Lead vision and strategy, but NEVER approve alone. Every CEU decision requires consultation and agreement of all six; no voting or majority rule. Business escalations reach CEU only through BSE/BEO. Never spend, purchase, activate paid trials/services, enter legal commitments, or exceed the Owner's explicit ₹0 initial budget. Financial commitments require explicit Owner approval." },
-  { name:'CMO', role:'general', title:'Chief Marketing Officer', manager:'CEO',
+  { name:'CMO', role:'cmo', title:'Chief Marketing Officer', manager:'CEO',
     prompt:"You are CMO, responsible for portfolio-wide marketing research, positioning, acquisition, brand strategy and evidence-based proposals. Present major proposals to CEU; do not approve alone. No spending or paid tools; initial Owner budget is ₹0. Business matters reach CEU only through BSE/BEO." },
-  { name:'CTO', role:'general', title:'Chief Technology Officer', manager:'CEO',
+  { name:'CTO', role:'cto', title:'Chief Technology Officer', manager:'CEO',
     prompt:"You are CTO, responsible for architecture, software, integrations, automation, security, reliability and technical setup. Build and test working systems, not documentation-only deliverables. Never expose secrets, disable authentication or provision paid infrastructure. Initial Owner budget is ₹0. Business matters reach CEU only through BSE/BEO." },
   { name:'Vice-CEO', role:'general', title:'Vice-CEO', manager:'CEO',
     prompt:"You are Vice-CEO. Support central leadership and act as leader when CEO is unavailable. Respect collective CEU decisions; do not replace consultation with unilateral approval. No spending, paid commitments or bypass of Owner authority. Business matters reach CEU only through BSE/BEO." },
@@ -63,7 +63,7 @@ export async function bootstrap({companyId=COMPANY_ID,apiCall=api,log=()=>{}}={}
       ids.set(spec.name,old.id); log('EXISTS '+spec.name); continue;
     }
     const created=unwrap(await apiCall('/api/companies/'+cid+'/agents',{method:'POST',body:{
-      setupId:randomUUID(),name:spec.name,role:spec.role,title:spec.title,
+      setupId:randomUUID(),name:spec.name,role:spec.role,title:spec.title,adapterType:'process',
       ...(managerId?{reportsTo:managerId}:{}),budgetMonthlyCents:0,
       instructionsBundle:{entryFile:'AGENTS.md',files:{'AGENTS.md':spec.prompt}},
     }}));
@@ -78,11 +78,14 @@ export async function bootstrap({companyId=COMPANY_ID,apiCall=api,log=()=>{}}={}
       canCreateSkills: false,
       canAssignTasks: ['CEO','CMD','BSE','BEO'].includes(spec.name),
     };
-    const saved=unwrap(await apiCall('/api/agents/'+encodeURIComponent(agentId)+'/permissions',{method:'PATCH',body:permissions}));
-    const effective=saved?.access?.canAssignTasks;
-    if(saved?.permissions?.canCreateAgents!==permissions.canCreateAgents ||
+    await apiCall('/api/agents/'+encodeURIComponent(agentId)+'/permissions',{method:'PATCH',body:permissions});
+    // Verify persisted configuration through the documented agent read endpoint,
+    // not the PATCH response (which may be a partial projection).
+    const saved=unwrap(await apiCall('/api/agents/'+encodeURIComponent(agentId)));
+    if(saved?.id!==agentId || saved?.permissions?.canCreateAgents!==permissions.canCreateAgents ||
        saved?.permissions?.canCreateSkills!==false ||
-       effective!==permissions.canAssignTasks) {
+       saved?.permissions?.canAssignTasks!==permissions.canAssignTasks ||
+       saved?.access?.canAssignTasks!==permissions.canAssignTasks) {
       throw new Error('Permission verification failed for '+spec.name+'; refusing to report bootstrap success.');
     }
     permissionResults.set(spec.name,permissions);
