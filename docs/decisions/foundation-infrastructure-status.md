@@ -1,7 +1,7 @@
 # Foundation & Infrastructure — Status Ledger
 
-Last reviewed: 2026-11-29  
-Status: **NOT DEPLOYED — host and account-level prerequisites remain blocked.**
+Last reviewed: 2026-12-01  
+Status: **NOT DEPLOYED — GitHub Education verified; VPS allocation and provider checks remain blocked.**
 
 ## Scope
 
@@ -18,12 +18,13 @@ This ledger tracks Stage 1 only: a persistent, secure, recoverable Paperclip HQ 
 - [x] Nginx and systemd templates added under `infra/`.
 - [x] Read-only host preflight and health-check scripts added under `infra/scripts/`.
 - [x] Backup/restore requirements documented, including the database, uploads, agent files, environment and matching secrets key.
-- [x] A vendor clarification email draft prepared for Simafri (not sent); it asks about payment/card requirements, automatic renewal, HTTPS/domain, business-use eligibility, backup restore, export, age/guardian requirements and stock.
+- [x] GitHub Education student status verified in the Owner's account on 2026-11-30; benefits available through 2028-11-29 (Owner-provided screenshot).
+- [x] Simafri clarification email sent asking whether a high-school student in India can apply, under-18/guardian rules, card/payment requirements, end-of-term renewal/charges and other obligations.
+- [x] Ubuntu VPS preparation installer hardened to use Paperclip's official managed CLI installer and verify/report the installed CLI version.
 
 ## Blocked / not completed
 
-- [ ] GitHub Education approval. Last known state: application pending; must be checked in the user's GitHub Education account.
-- [ ] Simafri student VPS request. Requires GitHub Student Developer Pack approval or a partner-school confirmation; limited stock.
+- [ ] Simafri student VPS request. GitHub Education is now verified; provider must confirm high-school/under-18 eligibility and all no-cost terms before any application or account commitment.
 - [ ] Actual VPS allocation and SSH access.
 - [ ] Verify actual vCPU, RAM, disk, OS, public IP, reboot persistence, and terms.
 - [ ] Confirm the provider's HTTPS hostname/custom-domain requirements and backup restore process using the prepared vendor email draft.
@@ -38,7 +39,7 @@ Simafri Student VPS is the preferred conditional lead, not an approved productio
 
 Official offer: https://www.simafri.com/en/free-vps-for-students/
 
-The user's GitHub Education application was last reported as pending. No VPS is allocated. Do not describe the host as provisioned or Paperclip as deployed.
+GitHub Education is now verified (Owner screenshot, 2026-11-30). Simafri remains only a conditional candidate. No VPS is allocated. Do not describe the host as provisioned or Paperclip as deployed.
 
 ## Deployment acceptance gate
 
@@ -56,9 +57,9 @@ The Stage 1 infrastructure gate remains closed until every item passes:
 10. Service recovers after reboot and survives a 7–14 day monitored soak test.
 11. No paid AI provider, paid hosting, paid renewal or unexpected charge is enabled.
 
-## Next action requiring the account owner
+## Current external blocker
 
-Check the GitHub Education application status. If approved, request the Simafri student VPS and wait for actual allocation. This is an account-owner action; no agent or GitHub repository integration can approve the student's eligibility or provision the VPS without the required account-side steps.
+Await Simafri's written response to the eligibility, age/guardian, payment and renewal questions. Do not submit an application or accept terms until the provider confirms the offer is available to this high-school student without payment, card requirement, automatic renewal or unapproved guardian/account obligations. Once confirmed, any required account-holder application/identity step is an Owner-only authorization; no agent can impersonate the account holder.
 
 ## Prepared files
 
