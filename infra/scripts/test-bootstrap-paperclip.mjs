@@ -8,18 +8,19 @@ function mock(){
     calls.push({path,...opts});
     if(path==='/api/companies/c1') return {id:'c1',name:'Paperclip Firm'};
     if(path==='/api/companies/c1/agents'&&!opts.method) return [...store.values()];
+    if(path.startsWith('/api/agents/')&&!path.endsWith('/permissions')&&!opts.method){const id=decodeURIComponent(path.split('/')[3]);return [...store.values()].find(a=>a.id===id);}
     if(path==='/api/companies/c1/agents'&&opts.method==='POST'){
       const b=opts.body; assert.equal(b.budgetMonthlyCents,0); assert.ok(b.setupId);
       assert.equal(b.instructionsBundle.entryFile,'AGENTS.md');
-      const a={id:'a'+(++n),name:b.name,role:b.role,title:b.title,reportsTo:b.reportsTo??null,budgetMonthlyCents:0,status:'paused'};
+      const a={id:'a'+(++n),name:b.name,role:b.role,title:b.title,reportsTo:b.reportsTo??null,adapterType:b.adapterType,budgetMonthlyCents:0,status:'paused'};
       store.set(a.name,a); return {agent:a};
     }
     if(path.startsWith('/api/agents/') && path.endsWith('/permissions') && opts.method==='PATCH'){
       const id=decodeURIComponent(path.split('/')[3]);
       const agent=[...store.values()].find(a=>a.id===id);
       assert.ok(agent,'permission target exists');
-      agent.permissions={...opts.body};
-      return {agent:{...agent,permissions:agent.permissions,access:{canAssignTasks:opts.body.canAssignTasks}}};
+      agent.permissions={...opts.body}; agent.access={canAssignTasks:opts.body.canAssignTasks};
+      return {agent:{...agent,permissions:agent.permissions,access:agent.access}};
     }
     throw Error('Unexpected request '+path);
   };
@@ -29,9 +30,14 @@ test('creates and verifies eight central officers with zero budgets',async()=>{
   const m=mock(),r=await bootstrap({companyId:'c1',apiCall:m.apiCall});
   assert.equal(r.verified,8); assert.equal(m.store.size,8);
   assert.equal(m.store.get('CEO').reportsTo,null);
+  assert.equal(m.store.get('CEO').role,'ceo');
+  assert.equal(m.store.get('CMO').role,'cmo');
+  assert.equal(m.store.get('CTO').role,'cto');
+  for(const agent of m.store.values()) assert.equal(agent.adapterType,'process');
   for(const n of ['CMO','CTO','Vice-CEO','CRO','CMD','BSE','BEO']) assert.equal(m.store.get(n).reportsTo,m.store.get('CEO').id);
   assert.equal(m.calls.filter(c=>c.method==='POST').length,8);
   assert.equal(m.calls.filter(c=>c.method==='PATCH').length,8);
+  assert.equal(m.calls.filter(c=>!c.method&&c.path.startsWith('/api/agents/')).length,8);
   assert.equal(m.store.get('CEO').permissions.canCreateAgents,true);
   for(const n of ['CMO','CTO','Vice-CEO','CRO','CMD','BSE','BEO']) assert.equal(m.store.get(n).permissions.canCreateAgents,false);
   for(const n of ['CEO','CMD','BSE','BEO']) assert.equal(m.store.get(n).permissions.canAssignTasks,true);
