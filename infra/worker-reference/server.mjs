@@ -2,7 +2,6 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { createServer } from "node:http";
 
 const PORT = Number(process.env.PORT || 8787);
-const TOKEN = process.env.WORKER_SHARED_SECRET;
 const MAX_BODY = 64 * 1024;
 const MAX_SKEW_SECONDS = 300;
 const seen = new Map();
@@ -52,6 +51,10 @@ export function createWorkerServer({ execute = async (task) => ({
   task_id: task.task_id,
   note: "Reference worker is in dry-run mode; no model or external side effects were executed."
 }) } = {}) {
+  const token = process.env.WORKER_SHARED_SECRET;
+  if (!token || token.length < 32) {
+    throw new Error("WORKER_SHARED_SECRET must be set to a random secret of at least 32 characters");
+  }
   return createServer(async (req, res) => {
     if (req.method === "GET" && req.url === "/health") {
       return json(res, 200, { status: "ok", mode: "dry-run" });
@@ -68,7 +71,7 @@ export function createWorkerServer({ execute = async (task) => ({
       if (!Number.isFinite(timestamp) || Math.abs(now - timestamp) > MAX_SKEW_SECONDS) {
         return json(res, 401, { error: "stale_timestamp" });
       }
-      const expected = createHmac("sha256", TOKEN).update(String(timestamp) + "." + raw).digest("hex");
+      const expected = createHmac("sha256", token).update(String(timestamp) + "." + raw).digest("hex");
       if (!safeEqual(signature, expected)) {
         return json(res, 401, { error: "invalid_signature" });
       }
