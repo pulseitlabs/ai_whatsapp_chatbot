@@ -1,6 +1,6 @@
 # Foundation & Infrastructure — Status Ledger
 
-Last reviewed: 2026-12-01  
+Last reviewed: 2026-12-02  
 Status: **NOT DEPLOYED — GitHub Education verified; VPS allocation and provider checks remain blocked.**
 
 ## Scope
@@ -21,11 +21,14 @@ This ledger tracks Stage 1 only: a persistent, secure, recoverable Paperclip HQ 
 - [x] GitHub Education student status verified in the Owner's account on 2026-11-30; benefits available through 2028-11-29 (Owner-provided screenshot).
 - [x] Simafri clarification email sent asking whether a high-school student in India can apply, under-18/guardian rules, card/payment requirements, end-of-term renewal/charges and other obligations.
 - [x] Ubuntu VPS preparation installer hardened to use Paperclip's official managed CLI installer and verify/report the installed CLI version.
+- [x] Provider-neutral remote worker reference scaffold committed (HMAC request authentication, timestamp/expiry checks, bounded JSON envelope, in-process duplicate suppression, dry-run default).
+- [x] Automated Node.js 24 test workflow added for the remote worker scaffold.
 
 ## Blocked / not completed
 
 - [ ] Simafri student VPS request. GitHub Education is now verified; provider must confirm high-school/under-18 eligibility and all no-cost terms before any application or account commitment.
 - [ ] Actual VPS allocation and SSH access.
+- [ ] First CI run must pass; worker scaffold remains dry-run only and is not deployed.
 - [ ] Verify actual vCPU, RAM, disk, OS, public IP, reboot persistence, and terms.
 - [ ] Confirm the provider's HTTPS hostname/custom-domain requirements and backup restore process using the prepared vendor email draft.
 - [ ] Confirm no card, paid renewal, or automatic charge is required.
@@ -57,7 +60,7 @@ The Stage 1 infrastructure gate remains closed until every item passes:
 10. Service recovers after reboot and survives a 7–14 day monitored soak test.
 11. No paid AI provider, paid hosting, paid renewal or unexpected charge is enabled.
 
-## Current external blocker
+## Distributed worker progress (2026-12-02)\n\nA provider-neutral worker reference implementation is now in `infra/worker-reference/`. It has HMAC-SHA256 request authentication, a five-minute timestamp window, task expiry validation, bounded request bodies, and duplicate suppression for the current process lifetime. Its default handler is explicitly dry-run and performs no model inference or external side effects. A GitHub Actions workflow runs its Node.js 24 tests. This is a code scaffold only: durable idempotency, HTTPS deployment, callback authentication, per-agent capability enforcement, provider qualification and real execution are still outstanding.\n\n## Current external blocker
 
 Await Simafri's written response to the eligibility, age/guardian, payment and renewal questions. Do not submit an application or accept terms until the provider confirms the offer is available to this high-school student without payment, card requirement, automatic renewal or unapproved guardian/account obligations. Once confirmed, any required account-holder application/identity step is an Owner-only authorization; no agent can impersonate the account holder.
 
