@@ -1,0 +1,22 @@
+name: Remote worker reference tests
+
+on:
+  push:
+    paths:
+      - "infra/worker-reference/**"
+      - ".github/workflows/remote-worker-tests.yml"
+  pull_request:
+    paths:
+      - "infra/worker-reference/**"
+      - ".github/workflows/remote-worker-tests.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run worker tests
+        run: node --test infra/worker-reference/server.test.mjs
