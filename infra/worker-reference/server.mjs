@@ -6,9 +6,6 @@ const MAX_BODY = 64 * 1024;
 const MAX_SKEW_SECONDS = 300;
 const seen = new Map();
 
-if (!TOKEN || TOKEN.length < 32) {
-  throw new Error("WORKER_SHARED_SECRET must be set to a random secret of at least 32 characters");
-}
 
 function json(res, status, body) {
   res.writeHead(status, { "content-type": "application/json", "cache-control": "no-store" });
