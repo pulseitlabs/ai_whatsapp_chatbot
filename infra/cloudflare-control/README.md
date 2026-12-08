@@ -64,3 +64,6 @@ Read status with `GET /v1/tasks/<task-uuid>` and the same authorization header.
 ## Worker smoke test
 
 Run `node --test infra/worker-reference/server.test.mjs` with Node.js. The startup bug in the reference worker (undefined module-level `TOKEN`) has been removed; this change does not make the worker production-ready.
+## Verification record
+
+GitHub Actions `Remote worker reference tests` passed on 8 December 2026 (run 47997239248) after the reference-worker startup/cache and test-fixture fixes. This verifies the reference worker's current unit tests only; it does not test or certify the Cloudflare control plane, remote VPS networking, production security, durability, or a live deployment.
