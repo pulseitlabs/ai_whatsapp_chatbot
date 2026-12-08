@@ -53,7 +53,7 @@ test("rejects an invalid signature", async () => withServer(async url => {
 }));
 
 test("does not execute an expired task", async () => withServer(async url => {
-  const payload = task(); payload.expires_at = Math.floor(Date.now() / 1000) - 10;
+  const payload = task(); payload.expires_at = Math.floor(Date.now() / 1000) - 10; payload.issued_at = payload.expires_at - 120;
   const raw = JSON.stringify(payload);
   const response = await fetch(url + "/tasks", { method: "POST", headers: signedHeaders(raw), body: raw });
   assert.equal(response.status, 410);
