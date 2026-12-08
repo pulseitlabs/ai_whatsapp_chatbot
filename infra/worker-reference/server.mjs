@@ -4,7 +4,6 @@ import { createServer } from "node:http";
 const PORT = Number(process.env.PORT || 8787);
 const MAX_BODY = 64 * 1024;
 const MAX_SKEW_SECONDS = 300;
-const seen = new Map();
 
 
 function json(res, status, body) {
@@ -52,6 +51,7 @@ export function createWorkerServer({ execute = async (task) => ({
   if (!token || token.length < 32) {
     throw new Error("WORKER_SHARED_SECRET must be set to a random secret of at least 32 characters");
   }
+  const seen = new Map();
   return createServer(async (req, res) => {
     if (req.method === "GET" && req.url === "/health") {
       return json(res, 200, { status: "ok", mode: "dry-run" });
