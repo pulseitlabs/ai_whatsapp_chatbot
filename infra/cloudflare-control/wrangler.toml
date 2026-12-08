@@ -1,0 +1,23 @@
+name = "centralfirm-control-plane"
+main = "src/index.mjs"
+compatibility_date = "2026-12-08"
+
+[vars]
+COMPANY_ID = "centralfirm"
+MAX_TASK_TTL_SECONDS = "3600"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "centralfirm-control"
+database_id = "REPLACE_AFTER_D1_CREATE"
+
+[[queues.producers]]
+binding = "TASK_QUEUE"
+queue = "centralfirm-tasks"
+
+[[queues.consumers]]
+queue = "centralfirm-tasks"
+max_batch_size = 5
+max_batch_timeout = 5
+max_retries = 5
+dead_letter_queue = "centralfirm-tasks-dlq"
