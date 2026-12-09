@@ -93,27 +93,30 @@ test("persists successful task results across worker restarts", async () => {
   }
 });
 
-test("a concurrent duplicate cannot execute a task twice", async () => withServer(async url => {
+test("a concurrent duplicate cannot execute a task twice", async () => {
   let release;
+  let markStarted;
   let executions = 0;
   const gate = new Promise(resolve => { release = resolve; });
+  const started = new Promise(resolve => { markStarted = resolve; });
   const payload = task();
   const raw = JSON.stringify(payload);
-  const first = fetch(url + "/tasks", {
-    method: "POST", headers: signedHeaders(raw), body: raw
-  });
-  // Wait until the first request has durably claimed the task.
-  await new Promise(resolve => setTimeout(resolve, 30));
-  const second = await fetch(url + "/tasks", {
-    method: "POST", headers: signedHeaders(raw), body: raw
-  });
-  assert.equal(second.status, 202);
-  assert.equal((await second.json()).status, "already_running");
-  release();
-  const firstResponse = await first;
-  assert.equal(firstResponse.status, 202);
-  assert.equal(executions, 0);
-}, { execute: async () => ({ ok: true }) }));
+  await withServer(async url => {
+    const first = fetch(url + "/tasks", {
+      method: "POST", headers: signedHeaders(raw), body: raw
+    });
+    await started;
+    const second = await fetch(url + "/tasks", {
+      method: "POST", headers: signedHeaders(raw), body: raw
+    });
+    assert.equal(second.status, 202);
+    assert.equal((await second.json()).status, "already_running");
+    release();
+    const firstResponse = await first;
+    assert.equal(firstResponse.status, 202);
+    assert.equal(executions, 1);
+  }, { execute: async () => { executions++; markStarted(); await gate; return { ok: true }; } });
+});
 
 test("failed tasks remain failed and are not silently re-executed", async () => withServer(async url => {
   const first = await sendTask(url);
