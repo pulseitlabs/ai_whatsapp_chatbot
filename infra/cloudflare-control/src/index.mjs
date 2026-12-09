@@ -60,15 +60,17 @@ async function registerWorker(request, env) {
   if (!await authorized(request, env)) return json({ error: "unauthorized" }, 401);
   let body;
   try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+  let endpoint;
+  try { endpoint = new URL(body?.endpoint); } catch { return json({ error: "invalid_worker_registration" }, 400); }
   if (!body || !/^[a-zA-Z0-9_-]{1,80}$/.test(body.worker_id || "")
-      || typeof body.endpoint !== "string" || !body.endpoint.startsWith("https://")
+      || endpoint.protocol !== "https:" || endpoint.username || endpoint.password
       || !Array.isArray(body.capabilities) || body.capabilities.length > 50
       || !body.capabilities.every(x => typeof x === "string" && /^[a-z0-9:_-]{1,60}$/i.test(x))) {
     return json({ error: "invalid_worker_registration" }, 400);
   }
   await env.DB.prepare(
     "INSERT INTO workers (worker_id,endpoint,capabilities_json,enabled) VALUES (?,?,?,1) ON CONFLICT(worker_id) DO UPDATE SET endpoint=excluded.endpoint,capabilities_json=excluded.capabilities_json,enabled=1"
-  ).bind(body.worker_id, body.endpoint, JSON.stringify([...new Set(body.capabilities)])).run();
+  ).bind(body.worker_id, endpoint.origin, JSON.stringify([...new Set(body.capabilities)])).run();
   return json({ worker_id: body.worker_id, status: "registered" }, 201);
 }
 
@@ -103,31 +105,31 @@ async function dispatch(message, env) {
   const task = message.body;
   const now = Math.floor(Date.now() / 1000);
   if (!task || !task.task_id || task.expires_at < now) { message.ack(); return; }
-  const worker = await env.DB.prepare(
+  const workers = await env.DB.prepare(
     "SELECT worker_id,endpoint,capabilities_json,last_assigned_at FROM workers WHERE enabled=1 ORDER BY COALESCE(last_assigned_at,'') ASC"
   ).all();
   const required = task.required_capabilities || [];
-  const worker = (workers.results || []).find(candidate => {
+  const selectedWorker = (workers.results || []).find(candidate => {
     let available = [];
     try { available = JSON.parse(candidate.capabilities_json || "[]"); } catch {}
     return required.every(capability => available.includes(capability));
   });
-  if (!worker) throw new Error(required.length ? "no_worker_matches_required_capabilities" : "no_enabled_workers");
+  if (!selectedWorker) throw new Error(required.length ? "no_worker_matches_required_capabilities" : "no_enabled_workers");
   const secrets = JSON.parse(env.WORKER_SECRETS_JSON || "{}");
-  const secret = secrets[worker.worker_id];
+  const secret = secrets[selectedWorker.worker_id];
   if (!secret || secret.length < 32) throw new Error("worker_secret_missing_or_too_short");
-  if (!worker.endpoint.startsWith("https://")) throw new Error("worker_endpoint_must_use_https");
+  if (!selectedWorker.endpoint.startsWith("https://")) throw new Error("worker_endpoint_must_use_https");
 
   await env.DB.prepare(
     "UPDATE tasks SET status='running',assigned_worker_id=?,attempts=attempts+1,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE task_id=? AND status IN ('queued','running')"
-  ).bind(worker.worker_id, task.task_id).run();
+  ).bind(selectedWorker.worker_id, task.task_id).run();
   await env.DB.prepare(
     "UPDATE workers SET last_assigned_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'),last_seen_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE worker_id=?"
-  ).bind(worker.worker_id).run();
+  ).bind(selectedWorker.worker_id).run();
 
   const raw = JSON.stringify(task);
   const timestamp = String(now);
-  const response = await fetch(new URL("/tasks", worker.endpoint), {
+  const response = await fetch(new URL("/tasks", selectedWorker.endpoint), {
     method: "POST",
     headers: { "content-type": "application/json", "x-task-timestamp": timestamp, "x-task-signature": await sign(secret, timestamp, raw) },
     body: raw,
