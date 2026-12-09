@@ -1,69 +1,78 @@
 # CentralFirm multi-server control plane
 
-Status: code scaffold committed; NOT deployed or live.
+Status: code scaffold in review; NOT deployed or live.
 
-## Topology
+## Combined topology
 
 ```text
-Owner / internal caller
-       | HTTPS + API bearer token
-       v
-Cloudflare Worker control plane
-       |             |
-       v             v
-     D1 ledger    Cloudflare Queue
-                       |
-             least-recently-assigned routing
-                       |
-              +--------+--------+
-              v                 v
-          Worker A           Worker B
-          separate VM        separate VM
+                         Owner / Android monitor
+                                  |
+                           HTTPS / approvals
+                                  |
+                     Paperclip HQ (company brain)
+                CEO / CEU / BSU / business task board
+                                  |
+                         Paperclip task adapter
+                                  |
+                  CentralFirm task control interface
+                                  |
+                   +--------------+--------------+
+                   |                             |
+             Durable task ledger            Task queue
+                   |                             |
+                   +-------------+---------------+
+                                 |
+                     capability-aware dispatcher
+                       /          |          \
+                      /           |           \
+             Worker Server A  Worker Server B  Worker Server C
+             OpenClaw jobs    browser jobs     code/data jobs
+             separate host    separate host    separate host
 
-Paperclip HQ + durable home/database + off-host backups remain a separate persistent-host requirement.
+       Optional Hermes worker: add only for a distinct, justified workload.
+       Backups: encrypted, off-host copies of HQ state and task data.
 ```
 
-Each VM remains independent; CPU/RAM are not pooled. Queue is transport, D1 is the task ledger.
+**Important:** each worker is an independent machine. CPU/RAM are not pooled into one large server. The control plane assigns tasks to the right worker. Paperclip HQ and its persistent database/storage are separate from worker compute.
 
-## Files
+## Current code
 
 - `wrangler.toml`: Cloudflare Worker, D1 and Queue bindings.
 - `schema.sql`: worker registry and durable task ledger.
-- `src/index.mjs`: authenticated task submission/status API and signed queue dispatch.
+- `src/index.mjs`: authenticated task API, worker registration/inventory, HMAC-signed HTTPS dispatch and capability matching.
+- `src/index.test.mjs`: unit tests for registration, auth, HTTPS validation and capability-aware dispatch.
+- `migrations/0001_task_capabilities.sql`: additive migration for existing D1 databases.
 
-## Provisioning steps
+## Worker capability labels
 
-1. Confirm the Cloudflare account is permitted under current age/terms and remains on the Free plan. No card, paid trial, paid conversion or overage is allowed.
-2. Create D1 database `centralfirm-control`, Queue `centralfirm-tasks`, and dead-letter Queue `centralfirm-tasks-dlq`.
-3. Replace the placeholder `database_id` in `wrangler.toml`; apply `schema.sql` to D1.
-4. Set `CONTROL_API_TOKEN` and `WORKER_SECRETS_JSON` as Worker secrets. The latter is a JSON map of worker IDs to independent random secrets (32+ characters). Never commit secrets.
-5. Deploy the Worker; verify `GET /health` and authenticated API behavior.
-6. Register only separately qualified HTTPS worker endpoints in D1. Each worker must be a distinct provisioned host with secure service setup.
+Use small, explicit labels such as `browser`, `node`, `python`, `openclaw`, `hermes`, `research`, or `media`. Register a worker only after its endpoint is independently provisioned, secured, health-checked and assigned a unique secret. A worker must declare every capability it can actually execute.
 
 ## API
 
-Submit `POST /v1/tasks` with `Authorization: Bearer <token>`, `Idempotency-Key: <stable-key>`, and JSON body such as:
+- `POST /v1/workers` — authenticated registration with `worker_id`, HTTPS `endpoint`, and `capabilities`.
+- `GET /v1/workers` — authenticated worker inventory.
+- `POST /v1/tasks` — authenticated task submission with an idempotency key and optional `required_capabilities`.
+- `GET /v1/tasks/<task-uuid>` — authenticated task status.
 
-```json
-{"business_id":"demo","agent_id":"researcher","payload":{"instruction":"synthetic task"}}
+## Verification
+
+Run:
+
+```sh
+node --test infra/cloudflare-control/src/index.test.mjs
+node --test infra/worker-reference/server.test.mjs
+node --check infra/cloudflare-control/src/index.mjs
 ```
 
-Read status with `GET /v1/tasks/<task-uuid>` and the same authorization header.
+CI runs the control-plane tests and syntax/configuration checks.
 
-## Current limitations
+## Production blockers
 
-- This is not Paperclip hosting and does not provision any VM.
-- No Cloudflare account, D1 database, Queue, worker host or production secret has been created.
-- D1 insert and Queue send are not one transaction; reconciliation/replay is still required.
-- Routing currently chooses the least-recently-assigned enabled worker; capability matching and health-aware routing are not implemented.
-- Queue delivery is at-least-once. Worker-side durable idempotency is mandatory before external side effects. The reference worker is dry-run only and uses process-memory deduplication.
-- The 20-second worker request timeout is for short jobs. Long-running jobs need a durable worker-side job runner and asynchronous completion protocol.
-- Add signed result callbacks, dead-letter replay, queue/D1 reconciliation, alerting, quota controls, capability routing, worker health checks and restore tests before production.
-- Never send customer data through this scaffold until security and recovery acceptance tests pass.
+- No qualifying always-on ₹0 general-public host is approved for Paperclip HQ or worker VMs.
+- No Cloudflare D1, Queue or Worker resources have been provisioned.
+- No independent worker servers are registered.
+- Paperclip task adapter and OpenClaw worker process are not yet connected.
+- Durable worker-side idempotency, signed asynchronous completion, queue/ledger reconciliation, worker health probes, alerting, quota controls, backup restore drills and security acceptance tests remain before production.
+- The reference worker is dry-run only. Never send customer data or enable real external side effects through this scaffold.
 
-## Worker smoke test
-
-Run `node --test infra/worker-reference/server.test.mjs` with Node.js. The startup bug in the reference worker (undefined module-level `TOKEN`) has been removed; this change does not make the worker production-ready.
-## Verification record
-
-GitHub Actions `Remote worker reference tests` passed on 8 December 2026 (run 47997239248) after the reference-worker startup/cache and test-fixture fixes. This verifies the reference worker's current unit tests only; it does not test or certify the Cloudflare control plane, remote VPS networking, production security, durability, or a live deployment.
+No card, paid conversion, overage, or paid trial is permitted. Do not create accounts or deploy resources until account eligibility, the account holder's direct authorization, and the ₹0 conditions are verified.
