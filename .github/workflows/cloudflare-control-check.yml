@@ -4,10 +4,16 @@ on:
   push:
     paths:
       - "infra/cloudflare-control/**"
+      - "infra/worker-reference/**"
+      - "infra/systemd/centralfirm-worker@.service.template"
+      - "infra/scripts/worker-preflight.sh"
       - ".github/workflows/cloudflare-control-check.yml"
   pull_request:
     paths:
       - "infra/cloudflare-control/**"
+      - "infra/worker-reference/**"
+      - "infra/systemd/centralfirm-worker@.service.template"
+      - "infra/scripts/worker-preflight.sh"
       - ".github/workflows/cloudflare-control-check.yml"
 
 jobs:
@@ -24,8 +30,12 @@ jobs:
         run: node --test infra/worker-reference/server.test.mjs
       - name: Check Worker module syntax
         run: node --check infra/cloudflare-control/src/index.mjs
+      - name: Check worker preflight shell syntax
+        run: bash -n infra/scripts/worker-preflight.sh
       - name: Check Wrangler configuration and D1 schema
         run: |
           test -s infra/cloudflare-control/wrangler.toml
           test -s infra/cloudflare-control/schema.sql
           test -s infra/cloudflare-control/migrations/0001_task_capabilities.sql
+          test -s infra/systemd/centralfirm-worker@.service.template
+          test -s infra/worker-reference/worker.env.example
