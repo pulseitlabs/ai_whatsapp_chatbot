@@ -24,11 +24,11 @@ This package prepares one independent Node.js worker host. Repeat it separately 
 
 ## Multiple hosts
 
-Each host gets its own worker ID, env file, unique secret and capability list. The systemd template uses `/etc/centralfirm/%i.env`, so separate service instances do not accidentally share one secret. The worker service listens on the configured port (default 8787).
+Each host gets its own worker ID, env file, unique secret and capability list. The systemd template uses `/etc/centralfirm/%i.env`, so separate service instances do not accidentally share one secret. The worker service listens on the configured port (default 8787) and stores task state under `/var/lib/centralfirm-worker/tasks` by default.
 
 ## Safety limits
 
 - The included worker is dry-run only. It does not call an LLM, OpenClaw, Hermes, browser, or customer system.
-- Deduplication is process-memory only. Restarting the worker loses its seen-task cache; do not enable real side effects.
+- Task claims and results are persisted as per-task files under `/var/lib/centralfirm-worker/tasks`; duplicate deliveries after restart return the stored result instead of re-running the task. A crash after a claim but before completion leaves a `running` record and fails closed; manual recovery is required. This is durable at the worker filesystem level, not a distributed exactly-once guarantee.
 - TLS reverse proxy configuration, firewall changes, Linux user creation and service installation are not automated by this template.
-- A local health check does not prove public reachability, uptime, security or durability.
+- Persistent task files require persistent disk and backups on each worker host. A local health check does not prove public reachability, uptime, security or backup recoverability.
