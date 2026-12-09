@@ -85,6 +85,19 @@ export function createWorkerServer({ execute = async (task) => ({
       const result = await execute(task);
       const response = { task_id: task.task_id, result };
       seen.set(task.task_id, response);
+      if (typeof task.callback_url === "string" && task.callback_url.startsWith("https://") &&
+          typeof task.worker_id === "string" && /^[a-zA-Z0-9_-]{1,80}$/.test(task.worker_id)) {
+        const callbackBody = JSON.stringify({ task_id: task.task_id, status: "succeeded", result });
+        const callbackTimestamp = String(Math.floor(Date.now() / 1000));
+        const callbackSignature = createHmac("sha256", token).update(callbackTimestamp + "." + callbackBody).digest("hex");
+        const callback = await fetch(task.callback_url, {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-task-timestamp": callbackTimestamp, "x-task-signature": callbackSignature },
+          body: callbackBody,
+          signal: AbortSignal.timeout(5000)
+        });
+        if (!callback.ok) throw new Error("CALLBACK_REJECTED");
+      }
       return json(res, 202, response);
     } catch (error) {
       if (error.message === "BODY_TOO_LARGE") return json(res, 413, { error: "body_too_large" });
