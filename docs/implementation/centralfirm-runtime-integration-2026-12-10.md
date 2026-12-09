@@ -22,16 +22,20 @@ GitHub Actions:
 - Remote worker reference tests — run 48383445035: SUCCESS.
 - Governance document checks — run 48383444949: SUCCESS.
 
-The Cloudflare run reports control-plane tests, dry-run worker tests, module syntax and schema/config checks as successful. The preflight script and systemd template have been committed; a CI shell-syntax check was added afterward and its result is not yet confirmed. The new persistent-idempotency tests have been committed in this branch; their CI result is pending.
+The Cloudflare run reports control-plane tests, dry-run worker tests, module syntax and schema/config checks as successful. The preflight script and systemd template have been committed; a CI shell-syntax check was added afterward and its result is not yet confirmed. The persistent-idempotency tests passed in GitHub Actions run 48385398676 (control-plane and dry-run worker job). The run included worker tests, syntax, preflight shell syntax and Wrangler/schema checks; governance validation passed in run 48385398756.
 
 These results verify code/test suites only. They do not verify Cloudflare deployment, remote networking, persistent worker idempotency, production security, or 24/7 uptime.
+
+## Paperclip-native OpenClaw integration
+
+Paperclip's current runtime includes an `openclaw_gateway` adapter for remote OpenClaw instances. A separate integration guide was added at `paperclip/integrations/multi-server-openclaw-gateway.md`. The preferred path is one Paperclip external-agent record per independently hosted OpenClaw Gateway, joined through Paperclip's governed invite and hire-approval flow. This avoids adding a redundant custom RPC layer for OpenClaw. Hermes remains optional.
 
 ## Combined topology
 
 - Paperclip HQ: company hierarchy, task ownership and governance. Requires its own persistent host and durable state.
 - Control plane: authenticated task API, D1 ledger and Queue transport (code only; not provisioned).
 - Independent workers: separate Ubuntu/VM/container hosts registered with capability labels. Each executes only assigned tasks.
-- OpenClaw: planned primary execution runtime on a worker; not installed or integrated yet.
+- OpenClaw: planned primary execution runtime on separate worker hosts, connected through Paperclip's native `openclaw_gateway` adapter; not installed or integrated yet.
 - Hermes: optional later worker for a distinct workload; not needed for the first deployment.
 - Android: owner monitoring/approval interface, not a server.
 
@@ -43,7 +47,7 @@ Worker compute does not pool into one VM. The benefit is parallel execution and 
 - No separate VPS/VM workers have been purchased, created, or registered.
 - No Paperclip HQ host has passed the persistent ₹0/no-card/no-overage qualification gate.
 - OpenClaw and Hermes are not installed or connected.
-- The reference worker remains dry-run. Worker-side task claims/results now persist to local disk; a crash after a claim but before completion leaves a `running` record that fails closed and needs manual recovery. This is not distributed exactly-once execution and does not authorize real side effects/customer data.
+- The reference worker remains dry-run. Worker-side task claims/results now persist to local disk using exclusive task claims and atomic result replacement; a crash after a claim but before completion leaves a `running` record that fails closed and needs manual recovery. This is not distributed exactly-once execution and does not authorize real side effects/customer data.
 - Signed async completion, queue/ledger reconciliation, worker health monitoring, alerts, backup restore drills and security acceptance tests remain. Worker task-state durability depends on persistent host storage and verified backups.
 - PR #2 remains a draft and has not been merged.
 
