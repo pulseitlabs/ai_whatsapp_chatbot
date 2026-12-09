@@ -44,6 +44,11 @@ function validateTask(task) {
     && !Array.isArray(task.payload);
 }
 
+async function syncDirectory(directory) {
+  const handle = await open(directory, "r");
+  try { await handle.sync(); } finally { await handle.close(); }
+}
+
 async function writeStateAtomic(file, state) {
   const temp = file + "." + randomUUID() + ".tmp";
   const handle = await open(temp, "wx", 0o600);
@@ -54,6 +59,7 @@ async function writeStateAtomic(file, state) {
     await handle.close();
   }
   await rename(temp, file);
+  await syncDirectory(path.dirname(file));
 }
 
 async function claimTask(stateDir, taskId) {
@@ -68,6 +74,7 @@ async function claimTask(stateDir, taskId) {
     } finally {
       await handle.close();
     }
+    await syncDirectory(stateDir);
     return { claimed: true, file, state: initial };
   } catch (error) {
     if (error.code !== "EEXIST") throw error;
