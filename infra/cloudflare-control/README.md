@@ -35,6 +35,10 @@ Status: code scaffold in review; NOT deployed or live.
 
 Each worker is an independent machine. CPU/RAM are not pooled. Paperclip HQ and its durable database/storage remain separate from worker compute.
 
+## Paperclip-native OpenClaw path
+
+For OpenClaw compute nodes, prefer Paperclip's native `openclaw_gateway` external-agent adapter rather than wrapping the gateway in another custom RPC protocol. See `paperclip/integrations/multi-server-openclaw-gateway.md` for the multi-host onboarding and approval flow.
+
 ## Current code
 
 - `wrangler.toml`: Cloudflare Worker, D1 and Queue bindings.
