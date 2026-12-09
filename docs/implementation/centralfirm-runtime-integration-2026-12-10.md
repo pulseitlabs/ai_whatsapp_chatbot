@@ -11,6 +11,8 @@ PR: https://github.com/pulseitlabs/ai_whatsapp_chatbot/pull/2
 - Added tests for authentication, invalid HTTP endpoints, capability de-duplication, worker inventory and capability-aware dispatch.
 - Added a per-worker systemd template using separate environment files, a safe env example and a preflight script that rejects placeholder secrets.
 - Added a provider-neutral worker-host runbook. Repeat the pack on each independently qualified Ubuntu host.
+- Replaced the worker's process-memory duplicate cache with persistent per-task state files, atomic result replacement and fail-closed duplicate handling. Added restart-persistence, concurrent-duplicate and failed-task tests.
+- Updated the systemd template to provision a private persistent state directory and point the worker at it.
 - Updated CI to run control-plane tests, dry-run worker tests, syntax checks and configuration/schema checks.
 
 ## Verification observed
@@ -20,7 +22,7 @@ GitHub Actions:
 - Remote worker reference tests — run 48383445035: SUCCESS.
 - Governance document checks — run 48383444949: SUCCESS.
 
-The Cloudflare run reports control-plane tests, dry-run worker tests, module syntax and schema/config checks as successful. The preflight script and systemd template have been committed; a CI shell-syntax check was added afterward and its result is not yet confirmed.
+The Cloudflare run reports control-plane tests, dry-run worker tests, module syntax and schema/config checks as successful. The preflight script and systemd template have been committed; a CI shell-syntax check was added afterward and its result is not yet confirmed. The new persistent-idempotency tests have been committed in this branch; their CI result is pending.
 
 These results verify code/test suites only. They do not verify Cloudflare deployment, remote networking, persistent worker idempotency, production security, or 24/7 uptime.
 
@@ -41,8 +43,8 @@ Worker compute does not pool into one VM. The benefit is parallel execution and 
 - No separate VPS/VM workers have been purchased, created, or registered.
 - No Paperclip HQ host has passed the persistent ₹0/no-card/no-overage qualification gate.
 - OpenClaw and Hermes are not installed or connected.
-- The reference worker is dry-run and has in-memory deduplication only; no real side effects/customer data.
-- Durable idempotency, signed async completion, queue/ledger reconciliation, worker health monitoring, alerts, backup restore drills and security acceptance tests remain.
+- The reference worker remains dry-run. Worker-side task claims/results now persist to local disk; a crash after a claim but before completion leaves a `running` record that fails closed and needs manual recovery. This is not distributed exactly-once execution and does not authorize real side effects/customer data.
+- Signed async completion, queue/ledger reconciliation, worker health monitoring, alerts, backup restore drills and security acceptance tests remain. Worker task-state durability depends on persistent host storage and verified backups.
 - PR #2 remains a draft and has not been merged.
 
 ## What the Owner may need to do
