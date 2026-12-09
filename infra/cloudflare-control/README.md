@@ -42,7 +42,7 @@ Each worker is an independent machine. CPU/RAM are not pooled. Paperclip HQ and 
 - `src/index.mjs`: authenticated task API, worker registration/inventory, HMAC-signed HTTPS dispatch and capability matching.
 - `src/index.test.mjs`: registration, auth, HTTPS validation and capability-aware dispatch tests.
 - `migrations/0001_task_capabilities.sql`: additive D1 migration.
-- `../worker-reference/`: dry-run HTTP worker and per-host setup notes.
+- `../worker-reference/`: dry-run HTTP worker with filesystem-persisted task claims/results, restart/concurrency tests and per-host setup notes.
 - `../systemd/centralfirm-worker@.service.template`: systemd worker instance template with per-worker env files.
 - `../scripts/worker-preflight.sh`: Node/runtime and secret-file preflight.
 
@@ -76,6 +76,6 @@ GitHub Actions runs the control-plane tests, dry-run worker tests, syntax checks
 - Paperclip task adapter and OpenClaw worker process are not yet connected.
 - Hermes is optional and not installed.
 - Durable worker-side idempotency, signed asynchronous completion, queue/ledger reconciliation, worker health probes, alerting, quota controls, backup restore drills and security acceptance tests remain before production.
-- The reference worker is dry-run only. Never send customer data or enable real external side effects through this scaffold.
+- The reference worker is dry-run only. Worker task state persists locally; interrupted `running` records fail closed and require manual recovery. This is not distributed exactly-once execution. Never send customer data or enable real external side effects through this scaffold.
 
 No card, paid conversion, overage, or paid trial is permitted. Do not create accounts or deploy resources until account eligibility, account-holder direct authorization and ₹0 conditions are verified.
