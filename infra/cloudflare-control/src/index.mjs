@@ -133,7 +133,7 @@ export default {
       try { await dispatch(message,env); }
       catch(error) {
         const id=message.body?.task_id;
-        if (id) await env.DB.prepare("UPDATE tasks SET error_text=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE task_id=?")
+        if (id) await env.DB.prepare("UPDATE tasks SET status='queued',assigned_worker_id=NULL,error_text=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE task_id=? AND status='running'")
           .bind(String(error.message||"dispatch_failed").slice(0,300),id).run();
         message.retry({delaySeconds:Math.min(60*(2**Math.min(message.attempts,5)),900)});
       }
