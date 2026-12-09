@@ -1,33 +1,36 @@
 # CentralFirm combined multi-server implementation — 10 December 2026
 
-Status: tested code on draft PR; NOT deployed to live servers.
+Status: tested code and worker-host templates on a draft PR; NOT deployed to live servers.
 
 ## What was actually changed
 
 PR: https://github.com/pulseitlabs/ai_whatsapp_chatbot/pull/2
 
-- Fixed a duplicate `const worker` declaration in queue dispatch that made the control-plane module invalid.
-- Worker registration now validates and normalizes HTTPS origins; credentials in worker URLs are rejected.
-- Added `infra/cloudflare-control/src/index.test.mjs`: authentication, invalid HTTP endpoint rejection, capability de-duplication, worker inventory and capability-aware queue routing.
-- Updated the Cloudflare CI workflow to run control-plane tests, dry-run worker tests, syntax checks and configuration/schema checks.
-- Rewrote the control-plane README with the combined Paperclip + task-routing + independent-worker topology and the real deployment blockers.
+- Fixed the duplicate declaration in queue dispatch that made the control-plane module invalid.
+- Hardened worker registration: HTTPS only, URL credentials rejected, endpoint normalized to origin.
+- Added tests for authentication, invalid HTTP endpoints, capability de-duplication, worker inventory and capability-aware dispatch.
+- Added a per-worker systemd template using separate environment files, a safe env example and a preflight script that rejects placeholder secrets.
+- Added a provider-neutral worker-host runbook. Repeat the pack on each independently qualified Ubuntu host.
+- Updated CI to run control-plane tests, dry-run worker tests, syntax checks and configuration/schema checks.
 
 ## Verification observed
 
 GitHub Actions:
-- Cloudflare control-plane checks — run 48382977409: SUCCESS.
-- Cloudflare control-plane checks — run 48382987902: SUCCESS.
-- Both runs report the control-plane tests, dry-run worker tests, syntax check and config/schema checks as completed successfully.
+- Cloudflare control-plane checks — run 48383445123: SUCCESS.
+- Remote worker reference tests — run 48383445035: SUCCESS.
+- Governance document checks — run 48383444949: SUCCESS.
 
-This verifies the committed code/test suite only. It does not verify Cloudflare deployment, remote networking, persistent worker idempotency, production security, or 24/7 uptime.
+The Cloudflare run reports control-plane tests, dry-run worker tests, module syntax and schema/config checks as successful. The preflight script and systemd template have been committed; a CI shell-syntax check was added afterward and its result is not yet confirmed.
+
+These results verify code/test suites only. They do not verify Cloudflare deployment, remote networking, persistent worker idempotency, production security, or 24/7 uptime.
 
 ## Combined topology
 
-- Paperclip HQ: company hierarchy, task ownership and governance. Needs its own persistent host and durable state.
-- Control plane: authenticated task API, D1 ledger and Queue transport (currently Cloudflare code only; not provisioned).
-- Independent workers: separate Ubuntu/VM/container hosts registered with capability labels; each executes only assigned tasks.
-- OpenClaw: planned primary execution runtime on a worker; not integrated or installed yet.
-- Hermes: optional later worker for a distinct workload; not required for the first deployment.
+- Paperclip HQ: company hierarchy, task ownership and governance. Requires its own persistent host and durable state.
+- Control plane: authenticated task API, D1 ledger and Queue transport (code only; not provisioned).
+- Independent workers: separate Ubuntu/VM/container hosts registered with capability labels. Each executes only assigned tasks.
+- OpenClaw: planned primary execution runtime on a worker; not installed or integrated yet.
+- Hermes: optional later worker for a distinct workload; not needed for the first deployment.
 - Android: owner monitoring/approval interface, not a server.
 
 Worker compute does not pool into one VM. The benefit is parallel execution and workload separation. Paperclip HQ and its database remain a separate availability dependency.
@@ -44,10 +47,11 @@ Worker compute does not pool into one VM. The benefit is parallel execution and 
 
 ## What the Owner may need to do
 
-No login is needed for the code/test work already completed. Before live deployment, the Owner/account holder will need to directly authorize any account provisioning and sign into the chosen hosting provider(s) themselves. Do not share passwords, API tokens, SSH private keys or recovery codes in chat. Stop if a card, paid trial, paid upgrade, or overage is required.
+No login is needed for the code/test work already completed. Before live deployment, the Owner/account holder will need to directly authorize and sign into the chosen hosting provider(s) themselves. Do not share passwords, API tokens, SSH private keys or recovery codes in chat. Stop if a card, paid trial, paid upgrade, or overage is required.
 
 ## Cross-links
 
 - GitHub PR #2: https://github.com/pulseitlabs/ai_whatsapp_chatbot/pull/2
+- GitHub worker setup: https://github.com/pulseitlabs/ai_whatsapp_chatbot/tree/centralfirm/agent-runtime-integration/infra/worker-reference
 - GitHub control-plane directory: https://github.com/pulseitlabs/ai_whatsapp_chatbot/tree/centralfirm/agent-runtime-integration/infra/cloudflare-control
 - Notion project brain: https://app.notion.com/p/42dabe95a2398113b73dfb02019169bc
