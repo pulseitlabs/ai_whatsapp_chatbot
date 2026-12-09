@@ -16,15 +16,15 @@ Status: code scaffold in review; NOT deployed or live.
                                   |
                   CentralFirm task control interface
                                   |
-                   +--------------+--------------+
-                   |                             |
-             Durable task ledger            Task queue
-                   |                             |
-                   +-------------+---------------+
-                                 |
+                   +--------------+---------------+
+                   |                              |
+             Durable task ledger             Task queue
+                   |                              |
+                   +--------------+---------------+
+                                  |
                      capability-aware dispatcher
-                       /          |          \
-                      /           |           \
+                       /           |          \
+                      /            |           \
              Worker Server A  Worker Server B  Worker Server C
              OpenClaw jobs    browser jobs     code/data jobs
              separate host    separate host    separate host
@@ -33,38 +33,40 @@ Status: code scaffold in review; NOT deployed or live.
        Backups: encrypted, off-host copies of HQ state and task data.
 ```
 
-**Important:** each worker is an independent machine. CPU/RAM are not pooled into one large server. The control plane assigns tasks to the right worker. Paperclip HQ and its persistent database/storage are separate from worker compute.
+Each worker is an independent machine. CPU/RAM are not pooled. Paperclip HQ and its durable database/storage remain separate from worker compute.
 
 ## Current code
 
 - `wrangler.toml`: Cloudflare Worker, D1 and Queue bindings.
 - `schema.sql`: worker registry and durable task ledger.
 - `src/index.mjs`: authenticated task API, worker registration/inventory, HMAC-signed HTTPS dispatch and capability matching.
-- `src/index.test.mjs`: unit tests for registration, auth, HTTPS validation and capability-aware dispatch.
-- `migrations/0001_task_capabilities.sql`: additive migration for existing D1 databases.
+- `src/index.test.mjs`: registration, auth, HTTPS validation and capability-aware dispatch tests.
+- `migrations/0001_task_capabilities.sql`: additive D1 migration.
+- `../worker-reference/`: dry-run HTTP worker and per-host setup notes.
+- `../systemd/centralfirm-worker@.service.template`: systemd worker instance template with per-worker env files.
+- `../scripts/worker-preflight.sh`: Node/runtime and secret-file preflight.
 
 ## Worker capability labels
 
-Use small, explicit labels such as `browser`, `node`, `python`, `openclaw`, `hermes`, `research`, or `media`. Register a worker only after its endpoint is independently provisioned, secured, health-checked and assigned a unique secret. A worker must declare every capability it can actually execute.
+Use explicit labels such as `browser`, `node`, `python`, `openclaw`, `hermes`, `research`, or `media`. Register a worker only after its endpoint is independently provisioned, secured, health-checked and assigned a unique secret.
 
 ## API
 
 - `POST /v1/workers` — authenticated registration with `worker_id`, HTTPS `endpoint`, and `capabilities`.
 - `GET /v1/workers` — authenticated worker inventory.
-- `POST /v1/tasks` — authenticated task submission with an idempotency key and optional `required_capabilities`.
+- `POST /v1/tasks` — authenticated task submission with idempotency key and optional `required_capabilities`.
 - `GET /v1/tasks/<task-uuid>` — authenticated task status.
 
 ## Verification
-
-Run:
 
 ```sh
 node --test infra/cloudflare-control/src/index.test.mjs
 node --test infra/worker-reference/server.test.mjs
 node --check infra/cloudflare-control/src/index.mjs
+bash -n infra/scripts/worker-preflight.sh
 ```
 
-CI runs the control-plane tests and syntax/configuration checks.
+GitHub Actions runs the control-plane tests, dry-run worker tests, syntax checks and configuration checks.
 
 ## Production blockers
 
@@ -72,7 +74,8 @@ CI runs the control-plane tests and syntax/configuration checks.
 - No Cloudflare D1, Queue or Worker resources have been provisioned.
 - No independent worker servers are registered.
 - Paperclip task adapter and OpenClaw worker process are not yet connected.
+- Hermes is optional and not installed.
 - Durable worker-side idempotency, signed asynchronous completion, queue/ledger reconciliation, worker health probes, alerting, quota controls, backup restore drills and security acceptance tests remain before production.
 - The reference worker is dry-run only. Never send customer data or enable real external side effects through this scaffold.
 
-No card, paid conversion, overage, or paid trial is permitted. Do not create accounts or deploy resources until account eligibility, the account holder's direct authorization, and the ₹0 conditions are verified.
+No card, paid conversion, overage, or paid trial is permitted. Do not create accounts or deploy resources until account eligibility, account-holder direct authorization and ₹0 conditions are verified.
