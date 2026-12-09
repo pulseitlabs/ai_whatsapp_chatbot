@@ -140,7 +140,18 @@ export default {
     }
   },
   async scheduled(_event,env) {
-    // Expired running tasks are failed instead of remaining stuck forever.
+    const workers = await env.DB.prepare("SELECT worker_id,endpoint FROM workers WHERE enabled=1").all();
+    for (const worker of workers.results || []) {
+      let status = "unhealthy";
+      try {
+        if (worker.endpoint.startsWith("https://")) {
+          const response = await fetch(new URL("/health",worker.endpoint),{signal:AbortSignal.timeout(5000)});
+          if (response.ok) status = "healthy";
+        }
+      } catch {}
+      await env.DB.prepare("UPDATE workers SET last_health_status=?,last_health_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE worker_id=?")
+        .bind(status,worker.worker_id).run();
+    }
     await env.DB.prepare("UPDATE tasks SET status='failed',error_text='task_timeout',updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE status='running' AND expires_at < ?")
       .bind(Math.floor(Date.now()/1000)).run();
   }
