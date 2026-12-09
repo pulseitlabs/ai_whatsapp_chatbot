@@ -1,0 +1,28 @@
+name: Cloudflare control-plane checks
+
+on:
+  push:
+    paths:
+      - "infra/cloudflare-control/**"
+      - ".github/workflows/cloudflare-control-check.yml"
+  pull_request:
+    paths:
+      - "infra/cloudflare-control/**"
+      - ".github/workflows/cloudflare-control-check.yml"
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check Worker module syntax
+        run: node --check infra/cloudflare-control/src/index.mjs
+      - name: Check Wrangler configuration exists
+        run: test -s infra/cloudflare-control/wrangler.toml
+      - name: Check D1 schema and migration exist
+        run: |
+          test -s infra/cloudflare-control/schema.sql
+          test -s infra/cloudflare-control/migrations/0001_task_capabilities.sql
