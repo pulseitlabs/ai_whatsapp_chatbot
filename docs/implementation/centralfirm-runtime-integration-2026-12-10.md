@@ -14,6 +14,8 @@ PR: https://github.com/pulseitlabs/ai_whatsapp_chatbot/pull/2
 - Replaced the worker's process-memory duplicate cache with persistent per-task state files, atomic result replacement and fail-closed duplicate handling. Added restart-persistence, concurrent-duplicate and failed-task tests.
 - Updated the systemd template to provision a private persistent state directory and point the worker at it.
 - Updated CI to run control-plane tests, dry-run worker tests, syntax checks and configuration/schema checks.
+- Added `infra/openclaw-gateway/` with a three-slot planned fleet inventory, a Node.js validator, and seven tests covering secure WSS, secret references, unique node identities/endpoints, and activation gates.
+- Extended the existing worker CI workflow to run the OpenClaw fleet validator and its tests.
 
 ## Verification observed
 
@@ -25,6 +27,10 @@ GitHub Actions:
 The Cloudflare run reports control-plane tests, dry-run worker tests, module syntax and schema/config checks as successful. The preflight script and systemd template have been committed; a CI shell-syntax check was added afterward and its result is not yet confirmed. The persistent-idempotency tests passed in GitHub Actions run 48385398676 (control-plane and dry-run worker job). The run included worker tests, syntax, preflight shell syntax and Wrangler/schema checks; governance validation passed in run 48385398756.
 
 These results verify code/test suites only. They do not verify Cloudflare deployment, remote networking, persistent worker idempotency, production security, or 24/7 uptime.
+
+## Executable OpenClaw fleet configuration
+
+The new `infra/openclaw-gateway/fleet.example.json` contains three independent planned gateway slots (research, automation, content). They are placeholders, not real hosts. `validate-fleet.mjs` rejects remote plaintext WebSocket endpoints, embedded credentials, raw tokens, duplicate IDs/endpoints, and activating example hosts. CI run 48720894551 was queued at the time of this update; its final result is recorded after completion.
 
 ## Paperclip-native OpenClaw integration
 
@@ -46,7 +52,7 @@ Worker compute does not pool into one VM. The benefit is parallel execution and 
 - No live D1, Queue or Cloudflare Worker resources exist.
 - No separate VPS/VM workers have been purchased, created, or registered.
 - No Paperclip HQ host has passed the persistent ₹0/no-card/no-overage qualification gate.
-- OpenClaw and Hermes are not installed or connected.
+- OpenClaw and Hermes are not installed or connected. The OpenClaw fleet inventory is still planned-only; no real gateway endpoints or secret references have been added.
 - The reference worker remains dry-run. Worker-side task claims/results now persist to local disk using exclusive task claims and atomic result replacement; a crash after a claim but before completion leaves a `running` record that fails closed and needs manual recovery. This is not distributed exactly-once execution and does not authorize real side effects/customer data.
 - Signed async completion, queue/ledger reconciliation, worker health monitoring, alerts, backup restore drills and security acceptance tests remain. Worker task-state durability depends on persistent host storage and verified backups.
 - PR #2 remains a draft and has not been merged.
