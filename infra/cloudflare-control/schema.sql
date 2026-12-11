@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS tasks (
  business_id TEXT NOT NULL,
  agent_id TEXT NOT NULL,
  payload_json TEXT NOT NULL,
+ required_capabilities_json TEXT NOT NULL DEFAULT '[]',
  status TEXT NOT NULL CHECK (status IN ('queued','running','succeeded','failed')),
  assigned_worker_id TEXT,
  attempts INTEGER NOT NULL DEFAULT 0,

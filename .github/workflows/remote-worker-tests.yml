@@ -1,13 +1,15 @@
-name: Remote worker reference tests
+name: Remote worker and OpenClaw fleet tests
 
 on:
   push:
     paths:
       - "infra/worker-reference/**"
+      - "infra/openclaw-gateway/**"
       - ".github/workflows/remote-worker-tests.yml"
   pull_request:
     paths:
       - "infra/worker-reference/**"
+      - "infra/openclaw-gateway/**"
       - ".github/workflows/remote-worker-tests.yml"
 
 jobs:
@@ -18,5 +20,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Run worker tests
+      - name: Run durable worker tests
         run: node --test infra/worker-reference/server.test.mjs
+      - name: Validate planned OpenClaw fleet
+        run: node infra/openclaw-gateway/validate-fleet.mjs
+      - name: Test OpenClaw fleet security gates
+        run: node --test infra/openclaw-gateway/validate-fleet.test.mjs
