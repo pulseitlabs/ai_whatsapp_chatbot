@@ -30,7 +30,7 @@ These results verify code/test suites only. They do not verify Cloudflare deploy
 
 ## Executable OpenClaw fleet configuration
 
-The new `infra/openclaw-gateway/fleet.example.json` contains three independent planned gateway slots (research, automation, content). They are placeholders, not real hosts. `validate-fleet.mjs` rejects remote plaintext WebSocket endpoints, embedded credentials, raw tokens, duplicate IDs/endpoints, and activating example hosts. CI run 48720894551 was queued at the time of this update; its final result is recorded after completion.
+The new `infra/openclaw-gateway/fleet.example.json` contains three independent planned gateway slots (research, automation, content). They are placeholders, not real hosts. `validate-fleet.mjs` rejects remote plaintext WebSocket endpoints, embedded credentials, raw tokens, duplicate IDs/endpoints, and activating example hosts. GitHub Actions run 48720894551: SUCCESS — durable worker tests, planned-fleet validation and all seven fleet security-gate tests passed.
 
 ## Paperclip-native OpenClaw integration
 
