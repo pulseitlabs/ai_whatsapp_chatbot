@@ -1,0 +1,23 @@
+name: OpenClaw fleet validation
+on:
+  push:
+    branches: [centralfirm/agent-runtime-integration]
+    paths:
+      - "infra/openclaw-gateway/**"
+      - ".github/workflows/openclaw-fleet-check.yml"
+  pull_request:
+    paths:
+      - "infra/openclaw-gateway/**"
+      - ".github/workflows/openclaw-fleet-check.yml"
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate planned fleet
+        run: node infra/openclaw-gateway/validate-fleet.mjs
+      - name: Test fleet validation safeguards
+        run: node --test infra/openclaw-gateway/validate-fleet.test.mjs
