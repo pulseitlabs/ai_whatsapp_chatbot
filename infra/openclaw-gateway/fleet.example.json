@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "company": "CentralFirm",
+  "status": "planned",
+  "nodes": [
+    {
+      "id": "openclaw-a",
+      "business_unit": "shared-research",
+      "paperclip_agent_name": "OpenClaw Worker A",
+      "gateway_url": "wss://openclaw-a.example.invalid",
+      "secret_ref": "secret://centralfirm/openclaw-a/token",
+      "device_key_ref": "secret://centralfirm/openclaw-a/device-key",
+      "status": "planned",
+      "capabilities": [
+        "research",
+        "browser"
+      ]
+    },
+    {
+      "id": "openclaw-b",
+      "business_unit": "shared-automation",
+      "paperclip_agent_name": "OpenClaw Worker B",
+      "gateway_url": "wss://openclaw-b.example.invalid",
+      "secret_ref": "secret://centralfirm/openclaw-b/token",
+      "device_key_ref": "secret://centralfirm/openclaw-b/device-key",
+      "status": "planned",
+      "capabilities": [
+        "automation",
+        "integration"
+      ]
+    },
+    {
+      "id": "openclaw-c",
+      "business_unit": "shared-content",
+      "paperclip_agent_name": "OpenClaw Worker C",
+      "gateway_url": "wss://openclaw-c.example.invalid",
+      "secret_ref": "secret://centralfirm/openclaw-c/token",
+      "device_key_ref": "secret://centralfirm/openclaw-c/device-key",
+      "status": "planned",
+      "capabilities": [
+        "content",
+        "research"
+      ]
+    }
+  ]
+}

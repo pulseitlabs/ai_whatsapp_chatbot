@@ -1,35 +1,34 @@
-# Reference Remote Worker (Dry Run)
+# CentralFirm independent worker host pack
 
-This is a provider-neutral HTTP worker scaffold for the Paperclip distributed-runner design.
+This package prepares one independent Node.js worker host. Repeat it separately on each qualified server. It does not combine the machines' RAM/CPU; the control plane distributes tasks between them.
 
-## Current behaviour
+## Host requirements
 
-- `GET /health` returns a simple health response.
-- `POST /tasks` accepts a bounded JSON task envelope.
-- Requests are authenticated with HMAC-SHA256 over `timestamp + "." + raw_body`.
-- Timestamps outside a five-minute window, invalid signatures, expired tasks and malformed envelopes are rejected.
-- Duplicate task IDs are deduplicated within the process lifetime.
-- The default handler is dry-run only. It does not call an AI model, access customer data, or perform external side effects.
+- Supported Ubuntu LTS host with Node.js 22 or newer.
+- A unique random `WORKER_SHARED_SECRET` of at least 32 characters for this worker.
+- A public HTTPS endpoint or securely managed HTTPS reverse proxy. Do not expose port 8787 directly to the public internet.
+- Firewall rules allowing only the intended HTTPS route.
+- Persistent provider account/storage meeting the project's ₹0/no-card/no-overage gate.
 
-## Run locally
+## Install outline
 
-Requires Node.js 24+.
+1. Copy `server.mjs` to `/opt/centralfirm/worker/server.mjs`.
+2. Create a dedicated unprivileged Linux user and group named `centralfirm-worker`; create the working directory.
+3. Copy `worker.env.example` to `/etc/centralfirm/<worker-id>.env`; generate a unique secret locally and set root-only file permissions.
+4. Install `infra/systemd/centralfirm-worker@.service.template` as `/etc/systemd/system/centralfirm-worker@.service`.
+5. Run `sudo bash infra/scripts/worker-preflight.sh <worker-id>`.
+6. Enable/start `centralfirm-worker@<worker-id>.service` with systemd.
+7. Put a TLS reverse proxy in front of the worker and expose only the HTTPS `/tasks` and `/health` routes.
+8. Verify `GET /health` returns `mode: dry-run` before registering the worker.
+9. Register the HTTPS origin and capability labels through the authenticated control-plane API only after the control plane is deployed.
 
-```sh
-export WORKER_SHARED_SECRET="$(openssl rand -hex 32)"
-node infra/worker-reference/server.mjs
-node --test infra/worker-reference/server.test.mjs
-```
+## Multiple hosts
 
-## Production blockers — do not deploy as a live agent yet
+Each host gets its own worker ID, env file, unique secret and capability list. The systemd template uses `/etc/centralfirm/%i.env`, so separate service instances do not accidentally share one secret. The worker service listens on the configured port (default 8787) and stores task state under `/var/lib/centralfirm-worker/tasks` by default.
 
-This scaffold is intentionally not production-ready:
-1. Idempotency is in memory and is lost on restart; replace with a durable store before live dispatch.
-2. TLS must be terminated by a trusted HTTPS front door.
-3. Add per-agent capability allowlists, task-size/rate limits, structured audit logs and outbound-network restrictions.
-4. Implement a real authenticated callback to Paperclip and verify its response.
-5. Add a real execution adapter only after the provider, model access, permissions and budget are approved.
-6. Store secrets only in the provider's secret manager; never commit them to Git.
-7. Run security, restart, replay, duplicate-delivery, quota and provider-loss tests before connecting a live agent.
+## Safety limits
 
-Never change the dry-run default to real execution merely to make the health check appear successful.
+- The included worker is dry-run only. It does not call an LLM, OpenClaw, Hermes, browser, or customer system.
+- Task claims and results are persisted as per-task files under `/var/lib/centralfirm-worker/tasks`; duplicate deliveries after restart return the stored result instead of re-running the task. A crash after a claim but before completion leaves a `running` record and fails closed; manual recovery is required. This is durable at the worker filesystem level, not a distributed exactly-once guarantee.
+- TLS reverse proxy configuration, firewall changes, Linux user creation and service installation are not automated by this template.
+- Persistent task files require persistent disk and backups on each worker host. A local health check does not prove public reachability, uptime, security or backup recoverability.

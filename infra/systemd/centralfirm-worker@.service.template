@@ -1,0 +1,26 @@
+[Unit]
+Description=CentralFirm Reference Worker (%i)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=centralfirm-worker
+Group=centralfirm-worker
+WorkingDirectory=/opt/centralfirm/worker
+StateDirectory=centralfirm-worker
+StateDirectoryMode=0700
+EnvironmentFile=/etc/centralfirm/%i.env
+Environment=WORKER_STATE_DIR=/var/lib/centralfirm-worker/tasks
+ExecStart=/usr/bin/node /opt/centralfirm/worker/server.mjs
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/centralfirm-worker
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target
